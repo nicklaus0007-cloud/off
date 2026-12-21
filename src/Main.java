@@ -90,7 +90,7 @@ public class Main extends Activity {
    Intent i=new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT,Capture.URI);
    i.setClipData(ClipData.newRawUri("ODF",Capture.URI));i.addFlags(3);startActivityForResult(i,1);
   });
-  button("Importer une image",false,()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),2));
+  button("Importer une image locale",false,()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).putExtra(Intent.EXTRA_LOCAL_ONLY,true).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),2));
   if(pages.length>0){
    button("Voir et ordonner les pages",false,()->review(0));
    button("Créer le PDF",true,()->ask("Titre du PDF",new java.text.SimpleDateFormat("'Scan' yyyy-MM-dd HHmm",Locale.FRANCE).format(new Date()),s->
@@ -100,11 +100,8 @@ public class Main extends Activity {
   }
   label("Documents",19);
   File[] docs=list(folder,".pdf");
-  if(docs.length==0)label("Les PDF créés ou reçus apparaîtront ici.",15);
+  if(docs.length==0)label("Les PDF créés apparaîtront ici.",15);
   for(File f:docs)button(f.getName(),false,()->preview(f,0));
-  label("Échange de PDF",19);
-  label("Choisissez un dossier dédié, local ou sur un drive compatible. Les PDF circulent dans les deux sens, sans suppression.",14);
-  button("Choisir un dossier et synchroniser",false,()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE),4));
  }
  void review(int i){
   File[] p=list(draft,".jpg");File f=p[i];screen("Page "+(i+1)+" / "+p.length);detail=true;
@@ -112,11 +109,8 @@ public class Main extends Activity {
   if(i>0)button("Déplacer avant",false,()->swap(f,p[i-1],i-1));
   if(i+1<p.length)button("Page suivante   ›",true,()->review(i+1));
   if(i>0)button("Page précédente",false,()->review(i-1));
-  button("Exporter cette page en JPEG",false,()->{
-   prefs.edit().putString("jpeg",f.getName()).apply();
-   startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("image/jpeg")
-    .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,folder.getName()+" - page "+(i+1)+".jpg"),5);
-  });
+  button("Enregistrer le JPEG dans Téléchargements/ODF",false,()->
+   work(()->Exchange.export(getContentResolver(),f,folder.getName()+" - page "+(i+1)+".jpg","image/jpeg")));
   button("Retirer cette page",false,()->confirm("Retirer la page du brouillon ?",()->{f.delete();library();}));
   button("Retour au dossier",false,this::library);
  }
@@ -139,10 +133,8 @@ public class Main extends Activity {
    if(i+1<pdf.getPageCount())button("Suivante",false,()->preview(f,i+1));
    if(i>0)button("Précédente",false,()->preview(f,i-1));
   }catch(Exception e){screen(f.getName());detail=true;label("Aperçu indisponible",16);}
-  button("Exporter une copie",true,()->{
-   prefs.edit().putString("export",f.getName()).apply();
-   startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/pdf").putExtra(Intent.EXTRA_TITLE,f.getName()).addCategory(Intent.CATEGORY_OPENABLE),3);
-  });
+  button("Enregistrer le PDF dans Téléchargements/ODF",true,()->
+   work(()->Exchange.export(getContentResolver(),f,f.getName(),"application/pdf")));
   button("Retour au dossier",false,this::library);
  }
  void edit(ImageDecoder.Source src)throws IOException{
@@ -245,17 +237,11 @@ public class Main extends Activity {
   if(result!=RESULT_OK)return;
   try{
    if(request==1){edit(ImageDecoder.createSource(Capture.file(this)));return;}
-   Uri uri=data.getData();
-   if(request==2)edit(ImageDecoder.createSource(getContentResolver(),uri));
-   if(request==5){
-    File f=new File(draft,prefs.getString("jpeg",""));
-    work(()->{Exchange.copy(new FileInputStream(f),getContentResolver().openOutputStream(uri));return "JPEG exporté";});
+   if(request==2){
+    Uri uri=data.getData();
+    if(!Exchange.localImage(uri)){toast("Choisissez une image stockée sur cet appareil.");return;}
+    edit(ImageDecoder.createSource(getContentResolver(),uri));
    }
-   if(request==3){
-    File f=new File(folder,prefs.getString("export",""));
-    work(()->{Exchange.copy(new FileInputStream(f),getContentResolver().openOutputStream(uri));return "Copie transmise";});
-   }
-   if(request==4)confirm("Envoyer tous les PDF de « "+folder.getName()+" » vers le dossier choisi et importer les siens ? Les versions différentes seront conservées. Les fichiers supprimés d’un seul côté pourront revenir.",()->work(()->Exchange.sync(getContentResolver(),folder,uri)));
   }catch(Exception e){toast("Lecture impossible");}
  }
 }

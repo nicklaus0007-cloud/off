@@ -24,7 +24,7 @@ function draw() {
     button.onclick = () => openFolder(f.name)
     list.append(button)
   }
-  if (!data.length) list.innerHTML = "<article><h2>Votre premier scan</h2><p>Créez un dossier, puis photographiez vos pages. Le PDF reste sur cet appareil jusqu’à son export.</p></article>"
+  if (!data.length) list.innerHTML = "<article><h2>Votre premier scan</h2><p>Créez un dossier, puis photographiez vos pages. Vos scans restent privés sur cet appareil. Vous pouvez en enregistrer une copie dans Téléchargements.</p></article>"
   else if (!list.children.length) list.textContent = "Aucun résultat"
 }
 async function refresh() {

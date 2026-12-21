@@ -17,15 +17,15 @@ La [fiche Android de CamScanner](https://play.google.com/store/apps/details?hl=f
 | Édition | Annotations, filigrane, signature, édition du texte reconnu | V2 · dessin, surlignage, signature manuscrite, filigrane et correction du texte extrait |
 | Bureautique | Conversions Word, Excel, PowerPoint, PDF et images | Étude ultérieure de l’export hors ligne des tableaux et du texte mis en forme |
 | Diffusion | Partage, impression sans fil, fax | V1 · partage Android. V2 · impression. Fax hors périmètre |
-| Accès distant | Sauvegarde, synchronisation entre appareils | Export individuel et synchronisation bidirectionnelle des PDF avec un dossier choisi chez un fournisseur compatible |
-| Travail en équipe | Liens, invitations et commentaires | Hors périmètre initial. L’utilisateur peut partager une copie depuis son propre Drive |
+| Accès distant | Sauvegarde, synchronisation entre appareils | Hors périmètre. Export local uniquement |
+| Travail en équipe | Liens, invitations et commentaires | Hors périmètre |
 
 ## Réglages propres à ODF
 
 - **Capture** — flash, grille, recadrage automatique, filtre par défaut, avertissement en cas de flou.
 - **Classement** — dossier de destination, modèle de nom, tri par titre ou date.
 - **Export** — format A4 ou proportions d’origine, qualité, nom et destination avant écriture.
-- **Confidentialité** — aucune connexion obligatoire, aucun envoi automatique par défaut, choix explicite des dossiers copiés.
+- **Confidentialité** — aucun compte, aucune synchronisation, aucune demande de notification. Export uniquement sur le téléphone.
 - **Stockage** — espace occupé, sauvegarde locale, restauration et vidage manuel de la corbeille.
 
-Les lots V1 et V2 sont des objectifs. Voir le [guide de la version 0.1](README.md) pour les fonctions incluses dans l’APK de test.
+Les lots V1 et V2 sont des objectifs. Voir le [guide de la version 0.5](README.md) pour les fonctions incluses dans l’APK de test.

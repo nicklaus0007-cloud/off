@@ -1,8 +1,12 @@
 # ODF — Offline Dossier Flow
 
-Version de test 0.4 · Rust et Tauri 2 · Android 10 ou ultérieur, ARM64 · [Inventaire fonctionnel et priorités](FONCTIONS.md)
+Version de test 0.5 · Rust et Tauri 2 · Android 10 ou ultérieur, ARM64 · [Inventaire fonctionnel et priorités](FONCTIONS.md)
 
-La 0.4 utilise un espace privé distinct des versions 0.2 et 0.3. Pour reprendre des PDF, synchroniser chaque version avec le même dossier dédié. Les brouillons restent dans leur application d’origine.
+## Confidentialité de la version 0.5
+
+Aucune demande de notification, aucun compte, aucune télémétrie et aucune synchronisation. Les scans restent dans le stockage privé de cette installation. La version 0.5 est distincte des précédentes et ne récupère pas leurs fichiers.
+
+La capture ouvre l’appareil photo du téléphone. L’import facultatif lit uniquement l’image locale choisie dans le sélecteur Android. Les fournisseurs de fichiers distants ne sont pas acceptés. L’export crée une copie locale visible dans Téléchargements/ODF. Les autres applications du téléphone gèrent leurs propres autorisations et sauvegardes.
 
 ## Nouveautés de la version 0.4
 
@@ -21,28 +25,11 @@ Dans [GitHub Actions](https://github.com/nicklaus0007-cloud/odf/actions), choisi
 3. Poser une feuille claire sur une table sombre. Vérifier les coins proposés par Rust et les ajuster si nécessaire. Sur fond peu contrasté, placer les points à la main. Choisir éventuellement les niveaux de gris et appuyer sur **Ajouter au brouillon**. Une rotation relance la détection. Importer une deuxième image locale.
 4. Dans **Voir et ordonner les pages**, passer à la deuxième page puis choisir **Déplacer avant**. Revenir au dossier, fermer et relancer ODF. Vérifier la persistance du brouillon.
 5. Choisir **Créer le PDF**, saisir un titre et ouvrir le résultat. Vérifier l’ordre des pages. La création du PDF A4 remplace le brouillon. Les photos sources ne sont pas archivées dans ODF.
-6. Choisir **Exporter une copie** et enregistrer dans Téléchargements. Vérifier le fichier dans un autre lecteur.
-
-## Export et synchronisation avec un drive
-
-Le [sélecteur de fichiers Android](https://developer.android.com/training/data-storage/shared/documents-files) présente les fournisseurs installés et compatibles. Le compte est géré par le fournisseur. ODF ne demande aucun identifiant ni permission Internet. Un fournisseur peut accepter l’export individuel sans permettre l’accès à un dossier en lecture et écriture.
-
-- Pour envoyer un seul PDF, ouvrir le document puis choisir **Exporter une copie** et la destination souhaitée.
-- Pour essayer les deux sens, préparer un dossier distant dédié avec un PDF différent. Rétablir la connexion, ouvrir « Essai », toucher **Choisir un dossier et synchroniser**, choisir le dossier distant et confirmer. Vérifier qu’il y a deux PDF de chaque côté après le transfert du fournisseur.
-- Relancer la synchronisation avec le même dossier. Un contenu identique doit être ignoré. Une modification produit une version distincte, y compris si le nom est identique. Un fichier supprimé d’un côté peut revenir depuis l’autre.
-- Seuls les PDF du premier niveau sont comparés. Chaque lancement relit les PDF distants. Utiliser un petit dossier de test et garder ODF ouvert. En cas d’interruption, vérifier les éventuels fichiers incomplets chez le fournisseur avant de recommencer. Le fournisseur peut différer son transfert réseau.
-- Si le drive ne permet pas la sélection de dossier, tester d’abord avec deux dossiers locaux distincts. Une intégration supplémentaire sera nécessaire pour ce fournisseur.
-
-## Suite proposée
-
-1. Valider les prises de vue, les gros lots, les conflits et les interruptions sur plusieurs téléphones et fournisseurs.
-2. Ajouter la conservation des originaux et la corbeille.
-3. Intégrer la [reconnaissance de texte embarquée](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) et la recherche locale. Tester sans téléchargement dès l’installation.
-4. Mémoriser les associations de dossiers avec accord explicite, afficher l’historique, permettre une synchronisation planifiée et ajouter des connecteurs selon les besoins.
+6. Choisir **Enregistrer le PDF dans Téléchargements/ODF**. Vérifier la copie locale dans un autre lecteur. ODF ne doit demander aucune autorisation de notification, de stockage ou d’accès aux comptes.
 
 ## Architecture
 
-Rust gère la création et l’inventaire des dossiers, les tailles et les brouillons visibles depuis l’accueil Tauri. La recherche se fait dans les titres. Le module Android Java/Kotlin fournit la capture, la correction de perspective, la génération PDF et le dialogue avec les fournisseurs Android. L’interface web est embarquée. La procédure complète de compilation ARM64 est dans [.github/workflows/android.yml](.github/workflows/android.yml).
+Rust gère la création et l’inventaire des dossiers, les tailles et les brouillons visibles depuis l’accueil Tauri. La recherche se fait dans les titres. Le module Android Java/Kotlin fournit la capture, la correction de perspective, la génération PDF et les exports locaux. L’interface web est embarquée. La procédure complète de compilation ARM64 est dans [.github/workflows/android.yml](.github/workflows/android.yml).
 
 ## Prototype Java antérieur
 
