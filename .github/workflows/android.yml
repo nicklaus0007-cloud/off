@@ -31,6 +31,7 @@ jobs:
           npm install --no-save @tauri-apps/cli@2
       - name: Compiler
         run: |
+          npx tauri icon android/odf.svg
           npx tauri android init --ci --skip-targets-install
           python3 android/prepare.py
           npx tauri android build --apk --target aarch64

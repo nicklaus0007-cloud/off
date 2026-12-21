@@ -24,9 +24,10 @@ for node in ET.parse('AndroidManifest.xml').find('application'):
         node.set(attr+'exported','false')
         node.set(attr+'theme','@android:style/Theme.Material.Light.NoActionBar')
     app.append(node)
-tree.write(manifest, encoding='utf-8')
 shutil.copy('res/drawable/icon.xml',base/'res/drawable/odf.xml')
 app.set(attr+'icon','@drawable/odf')
 app.set(attr+'roundIcon','@drawable/odf')
 tree.write(manifest, encoding='utf-8')
+with Path('src-tauri/gen/android/app/proguard-rules.pro').open('a') as rules:
+    rules.write('\n-keep class app.odf.local.ScannerPlugin { *; }\n-keep class app.odf.local.FolderArgs { *; }\n')
 

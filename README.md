@@ -1,12 +1,12 @@
 # ODF — Offline Dossier Flow
 
-[APK de test 0.1](ODF-test.apk) · Android 10 ou ultérieur · [Inventaire fonctionnel et priorités](FONCTIONS.md)
+Version de test 0.2 · Rust et Tauri 2 · Android 10 ou ultérieur, ARM64 · [Inventaire fonctionnel et priorités](FONCTIONS.md)
 
-Compilation et signature vérifiées. Essais sur téléphone à réaliser. Employer des documents fictifs pour cette première version. Les PDF et les brouillons sont privés à l’application. Exporter les PDF avant de désinstaller ODF ou de changer de version.
+Dans [GitHub Actions](https://github.com/nicklaus0007-cloud/odf/actions), choisir la dernière compilation réussie de la branche et télécharger l’artefact ODF-arm64. Essais sur téléphone à réaliser. Employer des documents fictifs pour cette première version. Les PDF et les brouillons sont privés à l’application. Exporter les PDF avant de désinstaller ODF ou de changer de version. Chaque compilation utilise une nouvelle clé de test.
 
 ## Premier essai en mode avion
 
-1. Transférer ODF-test.apk sur un téléphone Android et ouvrir le fichier avec le gestionnaire de fichiers. Suivre la demande d’installation Android si l’appareil l’autorise.
+1. Extraire ODF-arm64.apk de l’archive et ouvrir le fichier avec le gestionnaire de fichiers Android. Suivre la demande d’installation si l’appareil l’autorise.
 2. Activer le mode avion avant la première ouverture. Créer le dossier « Essai », choisir **Scanner une page** et photographier une feuille avec l’application photo du téléphone.
 3. Déplacer les quatre points pour redresser la feuille, choisir éventuellement les niveaux de gris et appuyer sur **Ajouter au brouillon**. Une rotation réinitialise les coins. Importer une deuxième image locale.
 4. Dans **Voir et ordonner les pages**, passer à la deuxième page puis choisir **Déplacer avant**. Revenir au dossier, fermer et relancer ODF. Vérifier la persistance du brouillon.
@@ -30,6 +30,10 @@ Le [sélecteur de fichiers Android](https://developer.android.com/training/data-
 3. Intégrer la [reconnaissance de texte embarquée](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) et la recherche locale. Tester sans téléchargement dès l’installation.
 4. Mémoriser les associations de dossiers avec accord explicite, afficher l’historique, permettre une synchronisation planifiée et ajouter des connecteurs selon les besoins.
 
-## Compilation Windows
+## Architecture
+
+Rust gère la création et l’inventaire des dossiers, les tailles et les brouillons visibles depuis l’accueil Tauri. La recherche se fait dans les titres. Le module Android Java/Kotlin fournit la capture, la correction de perspective, la génération PDF et le dialogue avec les fournisseurs Android. L’interface web est embarquée. La procédure complète de compilation ARM64 est dans [.github/workflows/android.yml](.github/workflows/android.yml).
+
+## Prototype Java antérieur
 
 Code Java natif dans src. Le script build.ps1 utilise JDK 17, Android Build Tools 35 et Android Platform 35 extraits dans un dossier temporaire. Pour le reconstruire, exécuter .\build.ps1 -Tools CHEMIN avec les sous-dossiers jdk-17*, android-15 (outils) et android-35 (plateforme). La clé de test temporaire peut changer entre deux compilations. Elle ne convient pas à la diffusion publique.
