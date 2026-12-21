@@ -1,0 +1,8 @@
+build/
+*.jks
+*.idsig
+*.apk
+node_modules/
+src-tauri/gen/
+src-tauri/target/
+

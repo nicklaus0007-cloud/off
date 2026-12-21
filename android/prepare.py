@@ -1,0 +1,32 @@
+from pathlib import Path
+import shutil
+import xml.etree.ElementTree as ET
+
+base = Path('src-tauri/gen/android/app/src/main')
+src = base / 'java/app/odf/local'
+src.mkdir(parents=True, exist_ok=True)
+for path in [*Path('src').glob('*.java'), Path('android/ScannerPlugin.kt')]:
+    shutil.copy(path, src)
+ns = 'http://schemas.android.com/apk/res/android'
+ET.register_namespace('android', ns)
+attr = '{' + ns + '}'
+manifest = base / 'AndroidManifest.xml'
+tree = ET.parse(manifest)
+root = tree.getroot()
+for permission in root.findall('uses-permission'):
+    if permission.get(attr+'name') == 'android.permission.INTERNET':
+        root.remove(permission)
+app = root.find('application')
+app.set(attr+'allowBackup','false')
+for node in ET.parse('AndroidManifest.xml').find('application'):
+    if node.tag == 'activity':
+        node.remove(node.find('intent-filter'))
+        node.set(attr+'exported','false')
+        node.set(attr+'theme','@android:style/Theme.Material.Light.NoActionBar')
+    app.append(node)
+tree.write(manifest, encoding='utf-8')
+shutil.copy('res/drawable/icon.xml',base/'res/drawable/odf.xml')
+app.set(attr+'icon','@drawable/odf')
+app.set(attr+'roundIcon','@drawable/odf')
+tree.write(manifest, encoding='utf-8')
+
