@@ -17,17 +17,18 @@ for permission in root.findall('uses-permission'):
     if permission.get(attr+'name') == 'android.permission.INTERNET':
         root.remove(permission)
 app = root.find('application')
-app.set(attr+'label','ODF 0.3')
+app.set(attr+'label','ODF 0.4')
+app.find('activity').set(attr+'label','ODF 0.4')
 gradle = base.parents[1] / 'build.gradle.kts'
 config = gradle.read_text()
 assert 'defaultConfig {' in config
-gradle.write_text(config.replace('defaultConfig {', 'defaultConfig {\n        applicationIdSuffix = ".preview"', 1))
+gradle.write_text(config.replace('defaultConfig {', 'defaultConfig {\n        applicationIdSuffix = ".preview04"', 1))
 capture = src / 'Capture.java'
-capture.write_text(capture.read_text().replace('app.odf.local.capture','app.odf.local.preview.capture'))
+capture.write_text(capture.read_text().replace('app.odf.local.capture','app.odf.local.preview04.capture'))
 app.set(attr+'allowBackup','false')
 for node in ET.parse('AndroidManifest.xml').find('application'):
     if node.tag == 'provider':
-        node.set(attr+'authorities','app.odf.local.preview.capture')
+        node.set(attr+'authorities','app.odf.local.preview04.capture')
     if node.tag == 'activity':
         node.remove(node.find('intent-filter'))
         node.set(attr+'exported','false')

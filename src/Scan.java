@@ -83,22 +83,32 @@ final class Scan extends View {
   return true;
  }
  int side(int i,int j){return (int)Math.hypot(corners[i]-corners[j],corners[i+1]-corners[j+1]);}
- Bitmap render(boolean mono){
+ private static native boolean cleanPage(int[] pixels,int width,int height,int mode);
+ Bitmap render(int mode,int limit){
   float[] p=corners;
   for(int i=0;i<8;i+=2){
    int j=(i+2)%8,k=(i+4)%8;
    if((p[j]-p[i])*(p[k+1]-p[j+1])-(p[j+1]-p[i+1])*(p[k]-p[j])<100)throw new IllegalArgumentException();
   }
   int w=Math.max(side(0,2),side(6,4)),h=Math.max(side(0,6),side(2,4));
+  float scale=Math.min(1f,(float)limit/Math.max(w,h));
+  w=Math.max(1,Math.round(w*scale));h=Math.max(1,Math.round(h*scale));
   Matrix m=new Matrix();
   if(!m.setPolyToPoly(p,0,new float[]{0,0,w,0,w,h,0,h},0,4))throw new IllegalArgumentException();
   Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
   Canvas c=new Canvas(b);c.drawColor(Color.WHITE);
   Paint paint=new Paint(3);
-  if(mono){
+  if(mode==1){
    ColorMatrix cm=new ColorMatrix();cm.setSaturation(0);
    paint.setColorFilter(new ColorMatrixColorFilter(cm));
   }
-  c.drawBitmap(page,m,paint);return b;
+  c.drawBitmap(page,m,paint);
+  if(mode==2||mode==3){
+   int[] pixels=new int[w*h];
+   b.getPixels(pixels,0,w,0,0,w,h);
+   if(!cleanPage(pixels,w,h,mode))throw new IllegalStateException("Filtre indisponible");
+   b.setPixels(pixels,0,w,0,0,w,h);
+  }
+  return b;
  }
 }

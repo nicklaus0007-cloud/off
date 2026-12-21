@@ -1,8 +1,16 @@
 # ODF — Offline Dossier Flow
 
-Version de test 0.3 · Rust et Tauri 2 · Android 10 ou ultérieur, ARM64 · [Inventaire fonctionnel et priorités](FONCTIONS.md)
+Version de test 0.4 · Rust et Tauri 2 · Android 10 ou ultérieur, ARM64 · [Inventaire fonctionnel et priorités](FONCTIONS.md)
 
-La 0.3 utilise un espace privé distinct de la 0.2. Pour reprendre des PDF, synchroniser chaque version avec le même dossier dédié. Les brouillons restent dans leur application d’origine.
+La 0.4 utilise un espace privé distinct des versions 0.2 et 0.3. Pour reprendre des PDF, synchroniser chaque version avec le même dossier dédié. Les brouillons restent dans leur application d’origine.
+
+## Nouveautés de la version 0.4
+
+Après le cadrage, toucher **Aperçu et filtres**. Comparer les couleurs d’origine, les niveaux de gris, la couleur améliorée et le noir et blanc. Le traitement Rust estime la luminosité du papier par zone. Les ombres douces se corrigent mieux que les ombres aux bords nets. Vérifier les signatures et les petits caractères avant de valider, le mode texte peut effacer les traits pâles. Le choix du filtre est mémorisé.
+
+Dans **Voir et ordonner les pages**, exporter la page courante en JPEG avant de finaliser le PDF. Pour le PDF, choisir entre haute qualité et format compact. Le format compact limite le grand côté à 1 200 pixels. La réduction dépend des dimensions de départ. Le PDF final remplace le brouillon.
+
+Les fonctions de [nettoyage et d’export de MakeACopy](https://github.com/egdels/makeacopy/tree/e9fba15db2ba3ede4621a21848f9f20ee6ab5585/app/src/main/java/de/schliweb/makeacopy/utils) ont servi de référence fonctionnelle. ODF utilise sa propre implémentation en Rust et Android. Aucun code ni modèle de MakeACopy n’est embarqué.
 
 Dans [GitHub Actions](https://github.com/nicklaus0007-cloud/odf/actions), choisir la dernière compilation réussie de la branche et télécharger l’artefact ODF-arm64. Essais sur téléphone à réaliser. Employer des documents fictifs pour cette première version. Les PDF et les brouillons sont privés à l’application. Exporter les PDF avant de désinstaller ODF ou de changer de version. Chaque compilation utilise une nouvelle clé de test.
 
@@ -28,7 +36,7 @@ Le [sélecteur de fichiers Android](https://developer.android.com/training/data-
 ## Suite proposée
 
 1. Valider les prises de vue, les gros lots, les conflits et les interruptions sur plusieurs téléphones et fournisseurs.
-2. Ajouter la détection automatique des bords, les filtres de contraste, la conservation des originaux et la corbeille.
+2. Ajouter la conservation des originaux et la corbeille.
 3. Intégrer la [reconnaissance de texte embarquée](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) et la recherche locale. Tester sans téléchargement dès l’installation.
 4. Mémoriser les associations de dossiers avec accord explicite, afficher l’historique, permettre une synchronisation planifiée et ajouter des connecteurs selon les besoins.
 

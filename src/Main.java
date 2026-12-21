@@ -93,7 +93,10 @@ public class Main extends Activity {
   button("Importer une image",false,()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),2));
   if(pages.length>0){
    button("Voir et ordonner les pages",false,()->review(0));
-   button("Créer le PDF",true,()->ask("Titre du PDF",new java.text.SimpleDateFormat("'Scan' yyyy-MM-dd HHmm",Locale.FRANCE).format(new Date()),s->work(()->pdf(pages,s))));
+   button("Créer le PDF",true,()->ask("Titre du PDF",new java.text.SimpleDateFormat("'Scan' yyyy-MM-dd HHmm",Locale.FRANCE).format(new Date()),s->
+    new AlertDialog.Builder(this).setTitle("Qualité du PDF")
+     .setItems(new String[]{"Haute qualité · 2 100 px max.","Compact · 1 200 px max."},
+       (dialog,choice)->work(()->pdf(pages,s,choice==1))).show()));
   }
   label("Documents",19);
   File[] docs=list(folder,".pdf");
@@ -109,6 +112,11 @@ public class Main extends Activity {
   if(i>0)button("Déplacer avant",false,()->swap(f,p[i-1],i-1));
   if(i+1<p.length)button("Page suivante   ›",true,()->review(i+1));
   if(i>0)button("Page précédente",false,()->review(i-1));
+  button("Exporter cette page en JPEG",false,()->{
+   prefs.edit().putString("jpeg",f.getName()).apply();
+   startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("image/jpeg")
+    .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,folder.getName()+" - page "+(i+1)+".jpg"),5);
+  });
   button("Retirer cette page",false,()->confirm("Retirer la page du brouillon ?",()->{f.delete();library();}));
   button("Retour au dossier",false,this::library);
  }
@@ -145,20 +153,7 @@ public class Main extends Activity {
     "Contours incertains. Placez les points sur les quatre coins.");
   detect.run();
   column.addView(scan,-1,dp(360));
-  CheckBox gray=new CheckBox(this);gray.setText("Niveaux de gris");column.addView(gray);
-  button("Ajouter au brouillon",true,()->{
-   try{
-    Bitmap b=scan.render(gray.isChecked());
-    work(()->{
-     File tmp=File.createTempFile("page",".part",draft);
-     try(FileOutputStream out=new FileOutputStream(tmp)){
-      if(!b.compress(Bitmap.CompressFormat.JPEG,93,out))throw new IOException();
-     }
-     if(!tmp.renameTo(new File(draft,System.currentTimeMillis()+".jpg")))throw new IOException();
-     b.recycle();Capture.file(this).delete();return "Page ajoutée";
-    });
-   }catch(Exception e){toast("Vérifiez les quatre coins");}
-  });
+  button("Aperçu et filtres",true,()->filters(scan));
   button("Pivoter de 90°",false,()->{
    Matrix m=new Matrix();m.postRotate(90);Bitmap b=scan.page;
    scan.page=Bitmap.createBitmap(b,0,0,b.getWidth(),b.getHeight(),m,true);scan.reset();detect.run();
@@ -167,13 +162,61 @@ public class Main extends Activity {
   button("Conserver toute l’image",false,()->{scan.reset();hint.setText("Image complète. Ajustez les points si nécessaire.");});
   button("Annuler",false,this::library);
  }
- String pdf(File[] pages,String title)throws Exception{
+ void filters(Scan scan){
+  String[] names={"Couleur d’origine","Niveaux de gris","Couleur améliorée · ombres atténuées","Noir et blanc · texte"};
+  LinearLayout box=new LinearLayout(this);box.setOrientation(1);
+  box.setPadding(dp(12),dp(8),dp(12),dp(4));
+  Spinner choice=new Spinner(this);
+  ArrayAdapter<String> options=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,names);
+  options.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+  choice.setAdapter(options);choice.setSelection(prefs.getInt("mode",0));
+  box.addView(choice,-1,dp(52));
+  ImageView image=new ImageView(this);
+  image.setContentDescription("Aperçu de la feuille redressée");
+  box.addView(image,-1,Math.min(dp(390),getResources().getDisplayMetrics().heightPixels/2));
+  AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Rendu de la page").setView(box)
+   .setNegativeButton("Recadrer",null).setPositiveButton("Ajouter au brouillon",null).create();
+  dialog.show();
+  Button save=dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+  try{
+   image.setImageBitmap(scan.render(choice.getSelectedItemPosition(),840));
+  }catch(IllegalArgumentException ex){dialog.dismiss();toast("Vérifiez les quatre coins");return;}
+  catch(IllegalStateException|UnsatisfiedLinkError ex){save.setEnabled(false);toast("Choisissez la couleur d’origine.");}
+  choice.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+   public void onNothingSelected(AdapterView<?> v){}
+   public void onItemSelected(AdapterView<?> v,View row,int mode,long id){
+    save.setEnabled(false);
+    try{
+     image.setImageBitmap(scan.render(mode,840));
+     save.setEnabled(true);
+    }catch(IllegalArgumentException ex){dialog.dismiss();toast("Vérifiez les quatre coins");}
+    catch(IllegalStateException|UnsatisfiedLinkError ex){image.setImageDrawable(null);toast("Filtre indisponible. Choisissez la couleur d’origine.");}
+   }
+  });
+  save.setOnClickListener(v->{
+   int mode=choice.getSelectedItemPosition();
+   dialog.dismiss();
+   work(()->{
+    Bitmap b=scan.render(mode,2100);
+    File tmp=File.createTempFile("page",".part",draft);
+    try{
+     try(FileOutputStream out=new FileOutputStream(tmp)){
+      if(!b.compress(Bitmap.CompressFormat.JPEG,93,out))throw new IOException();
+     }
+     if(!tmp.renameTo(new File(draft,System.currentTimeMillis()+".jpg")))throw new IOException();
+     prefs.edit().putInt("mode",mode).apply();
+     Capture.file(this).delete();return "Page ajoutée";
+    }finally{b.recycle();tmp.delete();}
+   });
+  });
+ }
+ String pdf(File[] pages,String title,boolean compact)throws Exception{
   File target=Exchange.next(folder,title),tmp=File.createTempFile("pdf",".part",folder);
   PdfDocument doc=new PdfDocument();
   try{
    int n=0;
    for(File file:pages){
-    Bitmap b=BitmapFactory.decodeFile(file.getPath());
+    Bitmap b=Scan.read(ImageDecoder.createSource(file),compact?1200:2100);
     if(b==null)throw new IOException();
     int w=b.getWidth()>b.getHeight()?842:595,h=w==842?595:842;
     PdfDocument.Page p=doc.startPage(new PdfDocument.PageInfo.Builder(w,h,++n).create());
@@ -184,7 +227,7 @@ public class Main extends Activity {
    if(!tmp.renameTo(target))throw new IOException();
   }finally{doc.close();tmp.delete();}
   for(File file:pages)file.delete();
-  return "PDF enregistré";
+  return String.format(Locale.FRANCE,"PDF enregistré · %.2f Mo",target.length()/1048576.0);
  }
  interface Task{String run()throws Exception;}
  void work(Task job){
@@ -204,6 +247,10 @@ public class Main extends Activity {
    if(request==1){edit(ImageDecoder.createSource(Capture.file(this)));return;}
    Uri uri=data.getData();
    if(request==2)edit(ImageDecoder.createSource(getContentResolver(),uri));
+   if(request==5){
+    File f=new File(draft,prefs.getString("jpeg",""));
+    work(()->{Exchange.copy(new FileInputStream(f),getContentResolver().openOutputStream(uri));return "JPEG exporté";});
+   }
    if(request==3){
     File f=new File(folder,prefs.getString("export",""));
     work(()->{Exchange.copy(new FileInputStream(f),getContentResolver().openOutputStream(uri));return "Copie transmise";});
