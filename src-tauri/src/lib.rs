@@ -1,3 +1,6 @@
+mod bridge;
+mod detect;
+
 use serde::Serialize;
 use std::{fs, path::PathBuf};
 use tauri::{Manager, State, plugin::PluginHandle, Wry};

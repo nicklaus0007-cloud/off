@@ -24,6 +24,10 @@ jobs:
             src-tauri/target
           key: odf-android-v1-${{ github.run_id }}
           restore-keys: odf-android-v1-
+      - name: Tester le cadrage hors ligne
+        run: |
+          rustc --edition 2021 --test src-tauri/src/detect.rs -o "$RUNNER_TEMP/contours"
+          "$RUNNER_TEMP/contours"
       - name: Préparer Android
         run: |
           echo "NDK_HOME=$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -1)" >> "$GITHUB_ENV"

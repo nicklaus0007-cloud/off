@@ -1,6 +1,8 @@
 # ODF — Offline Dossier Flow
 
-Version de test 0.2 · Rust et Tauri 2 · Android 10 ou ultérieur, ARM64 · [Inventaire fonctionnel et priorités](FONCTIONS.md)
+Version de test 0.3 · Rust et Tauri 2 · Android 10 ou ultérieur, ARM64 · [Inventaire fonctionnel et priorités](FONCTIONS.md)
+
+La 0.3 utilise un espace privé distinct de la 0.2. Pour reprendre des PDF, synchroniser chaque version avec le même dossier dédié. Les brouillons restent dans leur application d’origine.
 
 Dans [GitHub Actions](https://github.com/nicklaus0007-cloud/odf/actions), choisir la dernière compilation réussie de la branche et télécharger l’artefact ODF-arm64. Essais sur téléphone à réaliser. Employer des documents fictifs pour cette première version. Les PDF et les brouillons sont privés à l’application. Exporter les PDF avant de désinstaller ODF ou de changer de version. Chaque compilation utilise une nouvelle clé de test.
 
@@ -8,7 +10,7 @@ Dans [GitHub Actions](https://github.com/nicklaus0007-cloud/odf/actions), choisi
 
 1. Extraire ODF-arm64.apk de l’archive et ouvrir le fichier avec le gestionnaire de fichiers Android. Suivre la demande d’installation si l’appareil l’autorise.
 2. Activer le mode avion avant la première ouverture. Créer le dossier « Essai », choisir **Scanner une page** et photographier une feuille avec l’application photo du téléphone.
-3. Déplacer les quatre points pour redresser la feuille, choisir éventuellement les niveaux de gris et appuyer sur **Ajouter au brouillon**. Une rotation réinitialise les coins. Importer une deuxième image locale.
+3. Poser une feuille claire sur une table sombre. Vérifier les coins proposés par Rust et les ajuster si nécessaire. Sur fond peu contrasté, placer les points à la main. Choisir éventuellement les niveaux de gris et appuyer sur **Ajouter au brouillon**. Une rotation relance la détection. Importer une deuxième image locale.
 4. Dans **Voir et ordonner les pages**, passer à la deuxième page puis choisir **Déplacer avant**. Revenir au dossier, fermer et relancer ODF. Vérifier la persistance du brouillon.
 5. Choisir **Créer le PDF**, saisir un titre et ouvrir le résultat. Vérifier l’ordre des pages. La création du PDF A4 remplace le brouillon. Les photos sources ne sont pas archivées dans ODF.
 6. Choisir **Exporter une copie** et enregistrer dans Téléchargements. Vérifier le fichier dans un autre lecteur.

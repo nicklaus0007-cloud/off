@@ -139,7 +139,11 @@ public class Main extends Activity {
  }
  void edit(ImageDecoder.Source src)throws IOException{
   Scan scan=new Scan(this,Scan.read(src,2100));screen("Cadrage");detail=true;
-  label("Déplacez les quatre points sur les coins de la feuille.",15);
+  TextView hint=label("",15);
+  Runnable detect=()->hint.setText(scan.autoCrop()?
+    "Contours proposés. Ajustez les points si nécessaire.":
+    "Contours incertains. Placez les points sur les quatre coins.");
+  detect.run();
   column.addView(scan,-1,dp(360));
   CheckBox gray=new CheckBox(this);gray.setText("Niveaux de gris");column.addView(gray);
   button("Ajouter au brouillon",true,()->{
@@ -157,9 +161,10 @@ public class Main extends Activity {
   });
   button("Pivoter de 90°",false,()->{
    Matrix m=new Matrix();m.postRotate(90);Bitmap b=scan.page;
-   scan.page=Bitmap.createBitmap(b,0,0,b.getWidth(),b.getHeight(),m,true);scan.reset();
+   scan.page=Bitmap.createBitmap(b,0,0,b.getWidth(),b.getHeight(),m,true);scan.reset();detect.run();
   });
-  button("Réinitialiser les coins",false,scan::reset);
+  button("Détecter les contours",false,detect);
+  button("Conserver toute l’image",false,()->{scan.reset();hint.setText("Image complète. Ajustez les points si nécessaire.");});
   button("Annuler",false,this::library);
  }
  String pdf(File[] pages,String title)throws Exception{

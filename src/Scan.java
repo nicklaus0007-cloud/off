@@ -10,6 +10,35 @@ final class Scan extends View {
  final Paint pen=new Paint(3);
  int active;
  Scan(Context c,Bitmap b){super(c);page=b;reset();}
+ private static native int[] detectCorners(byte[] gray,int width,int height);
+ boolean autoCrop(){
+  int width=page.getWidth(),height=page.getHeight();
+  float scale=Math.min(1f,400f/Math.max(width,height));
+  int w=Math.round(width*scale),h=Math.round(height*scale);
+  if(w<32||h<32)return false;
+  Bitmap sample=Bitmap.createScaledBitmap(page,w,h,true);
+  int[] pixels=new int[w*h];
+  sample.getPixels(pixels,0,w,0,0,w,h);
+  if(sample!=page)sample.recycle();
+  byte[] gray=new byte[w*h];
+  for(int i=0;i<gray.length;i++){
+   int c=pixels[i];
+   gray[i]=(byte)((77*Color.red(c)+150*Color.green(c)+29*Color.blue(c))>>8);
+  }
+  int[] points;
+  try{
+   System.loadLibrary("odf_lib");
+   points=detectCorners(gray,w,h);
+  }catch(UnsatisfiedLinkError unavailable){return false;}
+  if(points==null||points.length!=8)return false;
+  for(int i=0;i<8;i+=2){
+   float x=points[i]+(i==0||i==6?-1:2);
+   float y=points[i+1]+(i<4?-1:2);
+   corners[i]=Math.max(0,Math.min(width,x*width/w));
+   corners[i+1]=Math.max(0,Math.min(height,y*height/h));
+  }
+  invalidate();return true;
+ }
  static Bitmap read(ImageDecoder.Source src,int limit)throws IOException{
   return ImageDecoder.decodeBitmap(src,(d,i,s)->{
    int w=i.getSize().getWidth(),h=i.getSize().getHeight();
