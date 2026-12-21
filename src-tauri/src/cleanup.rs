@@ -24,7 +24,7 @@ fn paper(pixels: &[i32], width: usize, height: usize, x: usize, y: usize, radius
 }
 
 pub fn clean(pixels: &mut [i32], width: usize, height: usize, binary: bool) -> bool {
-    if width == 0 || height == 0 || width > 2200 || height > 2200 || pixels.len() != width * height {
+    if width == 0 || height == 0 || width > 2600 || height > 2600 || pixels.len() != width * height {
         return false;
     }
     let step = (width.min(height) / 24).clamp(8, 80);
@@ -37,13 +37,19 @@ pub fn clean(pixels: &mut [i32], width: usize, height: usize, binary: bool) -> b
                               (row * step).min(height - 1), step));
         }
     }
+    // Column weights don't depend on the row, and each row only needs one blended
+    // line of the grid: no division left in the per-pixel loop.
+    let weights: Vec<(usize, f32)> =
+        (0..width).map(|x| (x / step, (x % step) as f32 / step as f32)).collect();
+    let mut blend = vec![0f32; cols];
     for (y, line) in pixels.chunks_exact_mut(width).enumerate() {
         let v = (y % step) as f32 / step as f32;
-        for (x, pixel) in line.iter_mut().enumerate() {
-            let k = (y / step) * cols + x / step;
-            let u = (x % step) as f32 / step as f32;
-            let across = |i: usize| levels[i] * (1.0-u) + levels[i+1] * u;
-            let white = across(k) * (1.0-v) + across(k+cols) * v;
+        let top = (y / step) * cols;
+        for (col, level) in blend.iter_mut().enumerate() {
+            *level = levels[top + col] * (1.0-v) + levels[top + cols + col] * v;
+        }
+        for (pixel, &(col, u)) in line.iter_mut().zip(&weights) {
+            let white = blend[col] * (1.0-u) + blend[col+1] * u;
             if binary {
                 *pixel = if (light(*pixel) as f32) < white * 0.84 { 0xff000000u32 as i32 } else { -1 };
             } else {
@@ -91,7 +97,7 @@ mod tests {
     #[test]
     fn input_limits() {
         assert!(!clean(&mut [],0,4,true));
-        assert!(!clean(&mut [0],2201,1,true));
+        assert!(!clean(&mut [0],2601,1,true));
         assert!(!clean(&mut [0],3,3,false));
         assert!(clean(&mut [-1],1,1,false));
     }

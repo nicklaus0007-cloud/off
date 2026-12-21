@@ -2,37 +2,53 @@
 
 # OFF — Offline File Flow
 
-Version de test 0.6 · Rust et Tauri 2 · Android 10 ou ultérieur, ARM64 · [Inventaire fonctionnel et priorités](FONCTIONS.md)
+Scanner de documents pour Android 10 ou ultérieur (ARM64). Version 0.7 · Rust et Tauri 2 · [Inventaire fonctionnel](FONCTIONS.md)
 
-## Confidentialité de la version 0.6
+**[Télécharger OFF.apk](https://github.com/nicklaus0007-cloud/off/releases/latest)**
 
-Aucune demande de notification, aucun compte, aucune télémétrie et aucune synchronisation. Les scans restent dans le stockage privé de cette installation. OFF dispose de son propre stockage. Les versions antérieures et leurs documents restent séparés. Exporter les PDF utiles avant de désinstaller une ancienne version.
+## Confidentialité
 
-La capture ouvre l’appareil photo du téléphone. L’import facultatif lit uniquement l’image locale choisie dans le sélecteur Android. Les fournisseurs de fichiers distants ne sont pas acceptés. L’export crée une copie locale visible dans Téléchargements/OFF. Les autres applications du téléphone gèrent leurs propres autorisations et sauvegardes.
+OFF ne demande aucune autorisation Android : ni notifications, ni stockage, ni appareil photo, ni Internet. Sans l'autorisation Internet, l'application ne peut envoyer aucune donnée. Chaque compilation vérifie l'APK signé et échoue si une autorisation apparaît.
 
-## Nouveautés de la version 0.4
+- **Photo** : prise par l'application photo du téléphone, qui gère ses propres autorisations.
+- **Documents** : gardés dans le stockage privé de OFF.
+- **Cloud, uniquement si vous le choisissez** : « Enregistrer vers… » et « Partager » ouvrent les écrans d'Android. Google Drive, OneDrive ou un autre service y apparaît si son application est installée et connectée sur le téléphone. C'est elle qui se charge de l'envoi. OFF ne connaît ni compte ni mot de passe.
 
-Après le cadrage, toucher **Aperçu et filtres**. Comparer les couleurs d’origine, les niveaux de gris, la couleur améliorée et le noir et blanc. Le traitement Rust estime la luminosité du papier par zone. Les ombres douces se corrigent mieux que les ombres aux bords nets. Vérifier les signatures et les petits caractères avant de valider, le mode texte peut effacer les traits pâles. Le choix du filtre est mémorisé.
+## Utilisation
 
-Dans **Voir et ordonner les pages**, exporter la page courante en JPEG avant de finaliser le PDF. Pour le PDF, choisir entre haute qualité et format compact. Le format compact limite le grand côté à 1 200 pixels. La réduction dépend des dimensions de départ. Le PDF final remplace le brouillon.
+1. Créer un dossier, puis **Scanner une page** ou **Importer des images** (plusieurs à la fois).
+2. Ajuster les quatre coins si nécessaire, puis choisir un rendu : couleur d'origine, gris, couleur améliorée ou noir et blanc. Vérifier les signatures et les traits pâles avant de valider en noir et blanc.
+3. **Ajouter et scanner** enchaîne directement avec la page suivante.
+4. Ordonner les pages, puis **Créer le PDF** en haute qualité ou en format compact. Le brouillon n'est effacé qu'après relecture du PDF.
+5. Ouvrir le PDF pour l'enregistrer dans Téléchargements/OFF, le partager, le renommer ou le supprimer.
 
-Les fonctions de [nettoyage et d’export de MakeACopy](https://github.com/egdels/makeacopy/tree/e9fba15db2ba3ede4621a21848f9f20ee6ab5585/app/src/main/java/de/schliweb/makeacopy/utils) ont servi de référence fonctionnelle. OFF utilise sa propre implémentation en Rust et Android. Aucun code ni modèle de MakeACopy n’est embarqué.
+OFF suit le thème clair ou sombre du téléphone.
 
-Dans [GitHub Actions](https://github.com/nicklaus0007-cloud/off/actions), choisir la dernière compilation réussie de la branche et télécharger l’artefact OFF-arm64. Essais sur téléphone à réaliser. Employer des documents fictifs pour cette première version. Les PDF et les brouillons sont privés à l’application. Exporter les PDF avant de désinstaller OFF ou de changer de version. Chaque compilation utilise une nouvelle clé de test.
+Désinstaller OFF efface ses documents. Utiliser d'abord **Enregistrer tous les PDF** dans chaque dossier.
 
-## Premier essai en mode avion
+## Mise à jour depuis la version 0.6
 
-1. Extraire OFF-arm64.apk de l’archive et ouvrir le fichier avec le gestionnaire de fichiers Android. Suivre la demande d’installation si l’appareil l’autorise.
-2. Activer le mode avion avant la première ouverture. Créer le dossier « Essai », choisir **Scanner une page** et photographier une feuille avec l’application photo du téléphone.
-3. Poser une feuille claire sur une table sombre. Vérifier les coins proposés par Rust et les ajuster si nécessaire. Sur fond peu contrasté, placer les points à la main. Choisir éventuellement les niveaux de gris et appuyer sur **Ajouter au brouillon**. Une rotation relance la détection. Importer une deuxième image locale.
-4. Dans **Voir et ordonner les pages**, passer à la deuxième page puis choisir **Déplacer avant**. Revenir au dossier, fermer et relancer OFF. Vérifier la persistance du brouillon.
-5. Choisir **Créer le PDF**, saisir un titre et ouvrir le résultat. Vérifier l’ordre des pages. La création du PDF A4 remplace le brouillon. Les photos sources ne sont pas archivées dans OFF.
-6. Choisir **Enregistrer le PDF dans Téléchargements/OFF**. Vérifier la copie locale dans un autre lecteur. OFF ne doit demander aucune autorisation de notification, de stockage ou d’accès aux comptes.
+Les versions d'essai étaient signées avec une clé différente à chaque compilation. Il faut enregistrer ses PDF, désinstaller l'ancienne version, puis installer la nouvelle. À partir de la 0.7, la clé est permanente : les mises à jour s'installent par-dessus et gardent les documents.
 
 ## Architecture
 
-Rust gère la création et l’inventaire des dossiers, les tailles et les brouillons visibles depuis l’accueil Tauri. La recherche se fait dans les titres. Le module Android Java/Kotlin fournit la capture, la correction de perspective, la génération PDF et les exports locaux. L’interface web est embarquée. La procédure complète de compilation ARM64 est dans [.github/workflows/android.yml](.github/workflows/android.yml).
+| Élément | Rôle |
+|---|---|
+| `ui/` et `src-tauri/src/lib.rs` | Accueil, recherche et dossiers |
+| `src-tauri/src/detect.rs` | Détection des quatre coins |
+| `src-tauri/src/cleanup.rs` | Correction des ombres, noir et blanc |
+| `src/Main.java`, `src/Scan.java` | Capture, cadrage, brouillon et documents |
+| `src/Pdf.java` | Écriture des PDF, images JPEG conservées telles quelles |
+| `src/Files.java` | Prêt d'un PDF en lecture seule à l'application choisie |
 
-## Prototype Java antérieur
+## Compilation et publication
 
-Code Java natif dans src. Le script build.ps1 utilise JDK 17, Android Build Tools 35 et Android Platform 35 extraits dans un dossier temporaire. Pour le reconstruire, exécuter .\build.ps1 -Tools CHEMIN avec les sous-dossiers jdk-17*, android-15 (outils) et android-35 (plateforme). La clé de test temporaire peut changer entre deux compilations. Elle ne convient pas à la diffusion publique.
+[.github/workflows/android.yml](.github/workflows/android.yml) teste le moteur et les PDF, compile, contrôle les autorisations, puis exécute un parcours complet sur des émulateurs Android 11 et 16 (`tests/phone.py`).
+
+La publication demande deux secrets GitHub Actions : `OFF_KEYSTORE_BASE64` et `OFF_KEYSTORE_PASSWORD`. Sans eux, l'APK est signé avec une clé jetable et n'est pas publié. Pour publier une version, augmenter le numéro dans `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `package.json` et `AndroidManifest.xml`.
+
+Le script `build.ps1` reconstruit l'ancien prototype Java sans Tauri.
+
+## Référence
+
+Les fonctions de [nettoyage et d'export de MakeACopy](https://github.com/egdels/makeacopy/tree/e9fba15db2ba3ede4621a21848f9f20ee6ab5585/app/src/main/java/de/schliweb/makeacopy/utils) ont servi de référence fonctionnelle. Aucun code ni modèle de MakeACopy n'est embarqué.

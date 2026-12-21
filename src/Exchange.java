@@ -17,12 +17,18 @@ final class Exchange {
   return f;
  }
 
- static boolean localImage(Uri uri){
-  if(uri==null||!"content".equals(uri.getScheme()))return false;
-  String provider=uri.getAuthority();
-  return "com.android.externalstorage.documents".equals(provider)
-      || "com.android.providers.media.documents".equals(provider)
-      || "com.android.providers.downloads.documents".equals(provider);
+ /** Écrit une copie à l'emplacement choisi dans le sélecteur Android (dossier, Drive, OneDrive…). */
+ static String copy(ContentResolver resolver,File file,Uri dest)throws IOException{
+  try(InputStream in=new FileInputStream(file); OutputStream out=resolver.openOutputStream(dest,"wt")){
+   if(out==null)throw new IOException("Écriture impossible");
+   pump(in,out);
+  }
+  return "Copie enregistrée";
+ }
+
+ private static void pump(InputStream in,OutputStream out)throws IOException{
+  byte[] buffer=new byte[65536];int n;
+  while((n=in.read(buffer))!=-1)out.write(buffer,0,n);
  }
 
  static String export(ContentResolver resolver,File file,String name,String mime)throws IOException{
@@ -37,8 +43,7 @@ final class Exchange {
   try{
    try(InputStream in=new FileInputStream(file); OutputStream out=resolver.openOutputStream(dest)){
     if(out==null)throw new IOException("Écriture impossible");
-    byte[] buffer=new byte[65536];int n;
-    while((n=in.read(buffer))!=-1)out.write(buffer,0,n);
+    pump(in,out);
    }
    values.clear();
    values.put(MediaStore.MediaColumns.IS_PENDING,0);

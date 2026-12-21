@@ -16,8 +16,8 @@ La [fiche Android de CamScanner](https://play.google.com/store/apps/details?hl=f
 | Bibliothèque | Classement, étiquettes et notes | V1 · dossiers, titres, dates, recherche et corbeille. V2 · étiquettes, favoris et notes |
 | Édition | Annotations, filigrane, signature, édition du texte reconnu | V2 · dessin, surlignage, signature manuscrite, filigrane et correction du texte extrait |
 | Bureautique | Conversions Word, Excel, PowerPoint, PDF et images | Étude ultérieure de l’export hors ligne des tableaux et du texte mis en forme |
-| Diffusion | Partage, impression sans fil, fax | V1 · partage Android. V2 · impression. Fax hors périmètre |
-| Accès distant | Sauvegarde, synchronisation entre appareils | Hors périmètre. Export local uniquement |
+| Diffusion | Partage, impression sans fil, fax | Fait · partage Android. V2 · impression. Fax hors périmètre |
+| Accès distant | Sauvegarde, synchronisation entre appareils | Pas de synchronisation. Copie ponctuelle vers le service choisi (Drive, OneDrive…) par les écrans d’Android |
 | Travail en équipe | Liens, invitations et commentaires | Hors périmètre |
 
 ## Réglages propres à OFF
@@ -25,7 +25,7 @@ La [fiche Android de CamScanner](https://play.google.com/store/apps/details?hl=f
 - **Capture** — flash, grille, recadrage automatique, filtre par défaut, avertissement en cas de flou.
 - **Classement** — dossier de destination, modèle de nom, tri par titre ou date.
 - **Export** — format A4 ou proportions d’origine, qualité, nom et destination avant écriture.
-- **Confidentialité** — aucun compte, aucune synchronisation, aucune demande de notification. Export uniquement sur le téléphone.
+- **Confidentialité** — aucun compte dans OFF, aucune synchronisation, aucune autorisation Android. Envoi vers un cloud uniquement à la demande de l’utilisateur.
 - **Stockage** — espace occupé, sauvegarde locale, restauration et vidage manuel de la corbeille.
 
-Les lots V1 et V2 sont des objectifs. Voir le [guide de la version 0.6](README.md) pour les fonctions incluses dans l’APK de test.
+Les lots V1 et V2 sont des objectifs. Voir le [guide de la version 0.7](README.md) pour les fonctions incluses dans l’APK de test.

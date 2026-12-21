@@ -8,7 +8,7 @@ function draw() {
   const count = data.reduce((n,f) => n + f.documents.length, 0)
   $("stats").textContent = count + " PDF  ·  " + format(data.reduce((n,f) => n + f.bytes, 0))
   const list = $("list")
-  list.replaceChildren()
+  list.textContent = ""
   const term = norm($("search").value.trim())
   for (const f of data) {
     const matches = f.documents.filter(d => norm(d).includes(term))

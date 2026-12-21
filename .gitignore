@@ -6,3 +6,6 @@ node_modules/
 src-tauri/gen/
 src-tauri/target/
 
+essai/
+captures/
+*.p12

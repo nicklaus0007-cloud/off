@@ -26,3 +26,17 @@ dialog::backdrop{background:#08292680}
 dialog button{margin-top:12px}
 #cancel{background:transparent;color:inherit}
 #error{color:#9e4130}
+@media(prefers-color-scheme:dark){
+body,footer{background:#101724;color:#e8eef6}
+header span{background:#1d3538;color:#9be0d7}
+p,section small{color:#a5bdba}
+input{background:#1e2838}
+input::placeholder{color:#93a1b3}
+button{background:#8fd8cf;color:#101724}
+section button{background:#1a2434;color:#e8eef6;box-shadow:none}
+article{background:#1d3538}
+dialog{background:#1a2434}
+dialog input{background:#101724}
+#cancel{background:transparent;color:inherit}
+#error{color:#ffb4a6}
+}

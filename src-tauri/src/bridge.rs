@@ -5,7 +5,7 @@ use std::ptr::null_mut;
 pub extern "system" fn Java_app_off_local_Scan_cleanPage(
     env: JNIEnv, _: JClass, image: jni::objects::JIntArray, width: i32, height: i32, mode: i32
 ) -> jni::sys::jboolean {
-    if !(1..=2200).contains(&width) || !(1..=2200).contains(&height)
+    if !(1..=2600).contains(&width) || !(1..=2600).contains(&height)
         || env.get_array_length(&image).ok() != Some(width * height) {
         return 0;
     }
