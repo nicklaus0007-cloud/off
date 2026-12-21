@@ -1,11 +1,11 @@
 {
-  "productName": "ODF",
-  "version": "0.5.0",
-  "identifier": "app.odf.local",
+  "productName": "OFF",
+  "version": "0.6.0",
+  "identifier": "app.off.local",
   "build": {"frontendDist": "../ui"},
   "app": {
     "withGlobalTauri": true,
-    "windows": [{"title":"ODF"}],
+    "windows": [{"title":"OFF"}],
     "security": {"csp":"default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data:"}
   },
   "bundle":{"android":{"minSdkVersion":29},"icon":[]}

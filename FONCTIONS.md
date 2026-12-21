@@ -1,10 +1,10 @@
-# ODF · Offline Dossier Flow
+# OFF · Offline File Flow
 
 ## Inventaire fonctionnel
 
 La [fiche Android de CamScanner](https://play.google.com/store/apps/details?hl=fr&id=com.intsig.camscanner) décrit l’application mobile. Le [site de l’éditeur](https://www.camscanner.com/) présente aussi des outils web et des services payants. Cet inventaire couvre les fonctions annoncées publiquement. Les réglages internes et la disponibilité de chaque option selon la version n’ont pas été vérifiés dans un APK.
 
-| Domaine | Fonctions annoncées par CamScanner | Proposition pour ODF |
+| Domaine | Fonctions annoncées par CamScanner | Proposition pour OFF |
 |---|---|---|
 | Prise de vue | Documents et lots de pages | V1 · photo, reprise, ajout continu, import d’images |
 | Modes dédiés | Livre et pièce d’identité | V2 · séparer la double page, réunir recto et verso sur une feuille |
@@ -20,7 +20,7 @@ La [fiche Android de CamScanner](https://play.google.com/store/apps/details?hl=f
 | Accès distant | Sauvegarde, synchronisation entre appareils | Hors périmètre. Export local uniquement |
 | Travail en équipe | Liens, invitations et commentaires | Hors périmètre |
 
-## Réglages propres à ODF
+## Réglages propres à OFF
 
 - **Capture** — flash, grille, recadrage automatique, filtre par défaut, avertissement en cas de flou.
 - **Classement** — dossier de destination, modèle de nom, tri par titre ou date.
@@ -28,4 +28,4 @@ La [fiche Android de CamScanner](https://play.google.com/store/apps/details?hl=f
 - **Confidentialité** — aucun compte, aucune synchronisation, aucune demande de notification. Export uniquement sur le téléphone.
 - **Stockage** — espace occupé, sauvegarde locale, restauration et vidage manuel de la corbeille.
 
-Les lots V1 et V2 sont des objectifs. Voir le [guide de la version 0.5](README.md) pour les fonctions incluses dans l’APK de test.
+Les lots V1 et V2 sont des objectifs. Voir le [guide de la version 0.6](README.md) pour les fonctions incluses dans l’APK de test.

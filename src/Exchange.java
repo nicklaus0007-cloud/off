@@ -1,4 +1,4 @@
-package app.odf.local;
+package app.off.local;
 
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -29,7 +29,7 @@ final class Exchange {
   ContentValues values=new ContentValues();
   values.put(MediaStore.MediaColumns.DISPLAY_NAME,name);
   values.put(MediaStore.MediaColumns.MIME_TYPE,mime);
-  values.put(MediaStore.MediaColumns.RELATIVE_PATH,Environment.DIRECTORY_DOWNLOADS+"/ODF/");
+  values.put(MediaStore.MediaColumns.RELATIVE_PATH,Environment.DIRECTORY_DOWNLOADS+"/OFF/");
   values.put(MediaStore.MediaColumns.IS_PENDING,1);
   Uri dest=resolver.insert(MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),values);
   if(dest==null)throw new IOException("Stockage indisponible");
@@ -44,7 +44,7 @@ final class Exchange {
    values.put(MediaStore.MediaColumns.IS_PENDING,0);
    if(resolver.update(dest,values,null,null)!=1)throw new IOException("Export incomplet");
    done=true;
-   return "Copie enregistrée dans Téléchargements/ODF";
+   return "Copie enregistrée dans Téléchargements/OFF";
   }finally{
    if(!done)resolver.delete(dest,null,null);
   }

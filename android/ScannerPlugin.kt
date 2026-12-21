@@ -1,4 +1,4 @@
-package app.odf.local
+package app.off.local
 
 import android.app.Activity
 import android.content.Intent

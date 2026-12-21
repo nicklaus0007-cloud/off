@@ -1,4 +1,4 @@
-param($Tools="$HOME\AppData\Local\Temp\odf-build")
+param($Tools="$HOME\AppData\Local\Temp\off-build")
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
 $jdk=(Get-ChildItem $Tools -Directory -Filter 'jdk-17*' | Select-Object -First 1).FullName
@@ -15,10 +15,10 @@ Invoke-BuildTool "$jdk\bin\jar.exe" cf "$out\code.jar" -C "$out\classes" .
 Invoke-BuildTool "$jdk\bin\java.exe" -cp "$b\lib\d8.jar" com.android.tools.r8.D8 --min-api 29 --lib $api --output $out "$out\code.jar"
 Invoke-BuildTool "$jdk\bin\jar.exe" uf "$out\base.apk" -C $out classes.dex
 Invoke-BuildTool "$b\zipalign.exe" -f 4 "$out\base.apk" "$out\aligned.apk"
-$key="$env:TEMP\odf-test.jks"
+$key="$env:TEMP\off-test.jks"
 if(!(Test-Path $key)){
- Invoke-BuildTool "$jdk\bin\keytool.exe" -genkeypair -keystore $key -storepass android -keypass android -alias debug -keyalg RSA -validity 3650 -dname "CN=ODF Test"
+ Invoke-BuildTool "$jdk\bin\keytool.exe" -genkeypair -keystore $key -storepass android -keypass android -alias debug -keyalg RSA -validity 3650 -dname "CN=OFF Test"
 }
-Invoke-BuildTool "$jdk\bin\java.exe" -jar "$b\lib\apksigner.jar" sign --ks $key --ks-pass pass:android --out ODF-test.apk "$out\aligned.apk"
-Invoke-BuildTool "$jdk\bin\java.exe" -jar "$b\lib\apksigner.jar" verify --verbose ODF-test.apk
-Invoke-BuildTool "$b\aapt.exe" dump badging ODF-test.apk
+Invoke-BuildTool "$jdk\bin\java.exe" -jar "$b\lib\apksigner.jar" sign --ks $key --ks-pass pass:android --out OFF-test.apk "$out\aligned.apk"
+Invoke-BuildTool "$jdk\bin\java.exe" -jar "$b\lib\apksigner.jar" verify --verbose OFF-test.apk
+Invoke-BuildTool "$b\aapt.exe" dump badging OFF-test.apk

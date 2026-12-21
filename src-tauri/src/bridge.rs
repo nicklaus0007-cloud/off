@@ -2,7 +2,7 @@ use jni::{objects::{JByteArray, JClass}, sys::jintArray, JNIEnv};
 use std::ptr::null_mut;
 
 #[no_mangle]
-pub extern "system" fn Java_app_odf_local_Scan_cleanPage(
+pub extern "system" fn Java_app_off_local_Scan_cleanPage(
     env: JNIEnv, _: JClass, image: jni::objects::JIntArray, width: i32, height: i32, mode: i32
 ) -> jni::sys::jboolean {
     if !(1..=2200).contains(&width) || !(1..=2200).contains(&height)
@@ -18,7 +18,7 @@ pub extern "system" fn Java_app_odf_local_Scan_cleanPage(
 }
 
 #[no_mangle]
-pub extern "system" fn Java_app_odf_local_Scan_detectCorners(
+pub extern "system" fn Java_app_off_local_Scan_detectCorners(
     env: JNIEnv, _: JClass, image: JByteArray, width: i32, height: i32
 ) -> jintArray {
     let Ok(bytes) = env.convert_byte_array(&image) else { return null_mut() };

@@ -1,4 +1,4 @@
-package app.odf.local;
+package app.off.local;
 import android.content.Context;
 import android.graphics.*;
 import android.view.*;
@@ -27,7 +27,7 @@ final class Scan extends View {
   }
   int[] points;
   try{
-   System.loadLibrary("odf_lib");
+   System.loadLibrary("off_lib");
    points=detectCorners(gray,w,h);
   }catch(UnsatisfiedLinkError unavailable){return false;}
   if(points==null||points.length!=8)return false;
@@ -59,7 +59,7 @@ final class Scan extends View {
  protected void onDraw(Canvas c){
   Matrix m=fit();c.drawBitmap(page,m,null);
   float[] p=corners.clone();m.mapPoints(p);
-  pen.setColor(0xff00c895);pen.setStrokeWidth(5);
+  pen.setColor(0xff009c94);pen.setStrokeWidth(5);
   for(int i=0;i<8;i+=2){
    c.drawLine(p[i],p[i+1],p[(i+2)%8],p[(i+3)%8],pen);
    c.drawCircle(p[i],p[i+1],15,pen);

@@ -3,7 +3,7 @@ import shutil
 import xml.etree.ElementTree as ET
 
 base = Path('src-tauri/gen/android/app/src/main')
-src = base / 'java/app/odf/local'
+src = base / 'java/app/off/local'
 src.mkdir(parents=True, exist_ok=True)
 for path in [*Path('src').glob('*.java'), Path('android/ScannerPlugin.kt')]:
     shutil.copy(path, src)
@@ -16,28 +16,20 @@ root = tree.getroot()
 for permission in root.findall('uses-permission'):
     root.remove(permission)
 app = root.find('application')
-app.set(attr+'label','ODF 0.5')
-app.find('activity').set(attr+'label','ODF 0.5')
-gradle = base.parents[1] / 'build.gradle.kts'
-config = gradle.read_text()
-assert 'defaultConfig {' in config
-gradle.write_text(config.replace('defaultConfig {', 'defaultConfig {\n        applicationIdSuffix = ".preview05"', 1))
-capture = src / 'Capture.java'
-capture.write_text(capture.read_text().replace('app.odf.local.capture','app.odf.local.preview05.capture'))
+app.set(attr+'label','OFF')
+app.find('activity').set(attr+'label','OFF')
 app.set(attr+'allowBackup','false')
 for node in ET.parse('AndroidManifest.xml').find('application'):
-    if node.tag == 'provider':
-        node.set(attr+'authorities','app.odf.local.preview05.capture')
     if node.tag == 'activity':
         node.remove(node.find('intent-filter'))
         node.set(attr+'exported','false')
         node.set(attr+'theme','@android:style/Theme.Material.Light.NoActionBar')
     app.append(node)
-shutil.copy('res/drawable/icon.xml',base/'res/drawable/odf.xml')
-app.set(attr+'icon','@drawable/odf')
-app.set(attr+'roundIcon','@drawable/odf')
+shutil.copytree('res', base/'res', dirs_exist_ok=True)
+app.set(attr+'icon','@mipmap/off_launcher')
+app.set(attr+'roundIcon','@mipmap/off_launcher')
 tree.write(manifest, encoding='utf-8')
 with Path('src-tauri/gen/android/app/proguard-rules.pro').open('a') as rules:
-    rules.write('\n-keep class app.odf.local.Scan { *; }\n')
-    rules.write('\n-keep class app.odf.local.ScannerPlugin { *; }\n-keep class app.odf.local.FolderArgs { *; }\n')
+    rules.write('\n-keep class app.off.local.Scan { *; }\n')
+    rules.write('\n-keep class app.off.local.ScannerPlugin { *; }\n-keep class app.off.local.FolderArgs { *; }\n')
 

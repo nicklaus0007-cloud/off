@@ -1,10 +1,10 @@
 [package]
-name = "odf"
-version = "0.5.0"
+name = "off"
+version = "0.6.0"
 edition = "2021"
 
 [lib]
-name = "odf_lib"
+name = "off_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

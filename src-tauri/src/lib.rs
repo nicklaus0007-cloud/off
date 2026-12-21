@@ -69,11 +69,11 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri::plugin::Builder::<Wry>::new("scanner")
             .setup(|app, api| {
-                let handle = api.register_android_plugin("app.odf.local", "ScannerPlugin")?;
+                let handle = api.register_android_plugin("app.off.local", "ScannerPlugin")?;
                 app.manage(Scanner(handle));
                 Ok(())
             }).build())
         .invoke_handler(tauri::generate_handler![folders, open_folder])
         .run(tauri::generate_context!())
-        .expect("ODF");
+        .expect("OFF");
 }

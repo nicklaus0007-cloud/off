@@ -1,4 +1,4 @@
-package app.odf.local;
+package app.off.local;
 import android.content.*;
 import android.database.*;
 import android.net.Uri;
@@ -6,7 +6,7 @@ import android.os.ParcelFileDescriptor;
 import java.io.*;
 
 public class Capture extends ContentProvider {
- static final Uri URI=Uri.parse("content://app.odf.local.capture/photo.jpg");
+ static final Uri URI=Uri.parse("content://app.off.local.capture/photo.jpg");
  static File file(Context c){ return new File(c.getCacheDir(),"photo.jpg"); }
  public boolean onCreate(){return true;}
  public String getType(Uri u){return "image/jpeg";}

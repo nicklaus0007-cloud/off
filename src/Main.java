@@ -1,4 +1,4 @@
-package app.odf.local;
+package app.off.local;
 import android.app.*;
 import android.content.*;
 import android.graphics.*;
@@ -13,7 +13,7 @@ import java.io.*;
 import java.util.*;
 
 public class Main extends Activity {
- static final int INK=0xff103e3d, LIGHT=0xffe1f3eb;
+ static final int INK=0xff19253a, LIGHT=0xffdef2ef;
  LinearLayout column; File root,folder,draft,selected;
  SharedPreferences prefs;
  boolean busy,detail;
@@ -28,13 +28,23 @@ public class Main extends Activity {
  void screen(String title){
   detail=false;
   ScrollView scroll=new ScrollView(this);
-  scroll.setBackgroundColor(0xfff6f8f6);
+  scroll.setBackgroundColor(0xfff7f9fc);
   scroll.setOnApplyWindowInsetsListener((v,i)->{
    v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i;
   });
   column=new LinearLayout(this);column.setOrientation(1);
   column.setPadding(dp(20),dp(22),dp(20),dp(36));scroll.addView(column);setContentView(scroll);
-  label("ODF     /     OFFLINE DOSSIER FLOW",12).setLetterSpacing(.1f);
+  TextView brand=label("OFF   /   OFFLINE FILE FLOW",12);
+  brand.setTypeface(Typeface.DEFAULT_BOLD);
+  brand.setLetterSpacing(.065f);
+  brand.setGravity(Gravity.CENTER_VERTICAL);
+  int mark=getResources().getIdentifier("off_mark","drawable",getPackageName());
+  if(mark!=0){
+   android.graphics.drawable.Drawable logo=getDrawable(mark);
+   logo.setBounds(0,0,dp(42),dp(42));
+   brand.setCompoundDrawables(logo,null,null,null);
+   brand.setCompoundDrawablePadding(dp(10));
+  }
   label(title,29);
  }
  TextView label(String t,int size){
@@ -73,7 +83,7 @@ public class Main extends Activity {
   label("Sur cet appareil  ·  Sans compte",15);
   button("＋   Nouveau dossier",true,()->ask("Nom du dossier","",s->enter(new File(root,s))));
   for(File f:list(root,null))button(f.getName()+"    ·    "+list(f,".pdf").length+" PDF",false,()->enter(f));
-  label("Exportez vos documents avant de désinstaller ODF.",14);
+  label("Exportez vos documents avant de désinstaller OFF.",14);
  }
  void enter(File f){
   if(!f.isDirectory()&&!f.mkdir()){toast("Création impossible");home();return;}
@@ -88,7 +98,7 @@ public class Main extends Activity {
   button("Scanner une page",true,()->{
    Capture.file(this).delete();
    Intent i=new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT,Capture.URI);
-   i.setClipData(ClipData.newRawUri("ODF",Capture.URI));i.addFlags(3);startActivityForResult(i,1);
+   i.setClipData(ClipData.newRawUri("OFF",Capture.URI));i.addFlags(3);startActivityForResult(i,1);
   });
   button("Importer une image locale",false,()->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).putExtra(Intent.EXTRA_LOCAL_ONLY,true).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),2));
   if(pages.length>0){
@@ -109,7 +119,7 @@ public class Main extends Activity {
   if(i>0)button("Déplacer avant",false,()->swap(f,p[i-1],i-1));
   if(i+1<p.length)button("Page suivante   ›",true,()->review(i+1));
   if(i>0)button("Page précédente",false,()->review(i-1));
-  button("Enregistrer le JPEG dans Téléchargements/ODF",false,()->
+  button("Enregistrer le JPEG dans Téléchargements/OFF",false,()->
    work(()->Exchange.export(getContentResolver(),f,folder.getName()+" - page "+(i+1)+".jpg","image/jpeg")));
   button("Retirer cette page",false,()->confirm("Retirer la page du brouillon ?",()->{f.delete();library();}));
   button("Retour au dossier",false,this::library);
@@ -133,7 +143,7 @@ public class Main extends Activity {
    if(i+1<pdf.getPageCount())button("Suivante",false,()->preview(f,i+1));
    if(i>0)button("Précédente",false,()->preview(f,i-1));
   }catch(Exception e){screen(f.getName());detail=true;label("Aperçu indisponible",16);}
-  button("Enregistrer le PDF dans Téléchargements/ODF",true,()->
+  button("Enregistrer le PDF dans Téléchargements/OFF",true,()->
    work(()->Exchange.export(getContentResolver(),f,f.getName(),"application/pdf")));
   button("Retour au dossier",false,this::library);
  }
@@ -223,7 +233,7 @@ public class Main extends Activity {
  }
  interface Task{String run()throws Exception;}
  void work(Task job){
-  busy=true;screen("Traitement…");label("Gardez ODF ouvert pendant cette opération.",15);
+  busy=true;screen("Traitement…");label("Gardez OFF ouvert pendant cette opération.",15);
   new Thread(()->{
    String result;
    try{result=job.run();}catch(Exception e){result="Opération interrompue. Vérifiez le stockage et les accès.";}
