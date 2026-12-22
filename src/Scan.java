@@ -1,45 +1,57 @@
 package app.off.local;
-import android.content.Context;
+
 import android.graphics.*;
-import android.view.*;
 import java.io.*;
 
-final class Scan extends View {
- Bitmap page;
- final float[] corners=new float[8];
- final Paint pen=new Paint(3);
- int active;
- final float unit;
- Scan(Context c,Bitmap b){super(c);page=b;unit=c.getResources().getDisplayMetrics().density;reset();}
- private static boolean engine(){
-  try{System.loadLibrary("off_lib");return true;}catch(UnsatisfiedLinkError e){return false;}
+/** Image : lecture, détection de la feuille, redressement et filtres. Coins en proportions de l'image (0 à 1). */
+final class Scan {
+ static final float[] FULL={0,0,1,0,1,1,0,1};
+ private static boolean loaded;
+ private static synchronized boolean engine(){
+  if(!loaded)try{System.loadLibrary("off_lib");loaded=true;}catch(UnsatisfiedLinkError e){return false;}
+  return true;
  }
  private static native int[] detectCorners(byte[] gray,int width,int height);
- boolean autoCrop(){
-  int width=page.getWidth(),height=page.getHeight();
-  float scale=Math.min(1f,400f/Math.max(width,height));
-  int w=Math.round(width*scale),h=Math.round(height*scale);
-  if(w<32||h<32)return false;
-  Bitmap sample=Bitmap.createScaledBitmap(page,w,h,true);
-  int[] pixels=new int[w*h];
-  sample.getPixels(pixels,0,w,0,0,w,h);
-  if(sample!=page)sample.recycle();
+ private static native boolean cleanPage(int[] pixels,int width,int height,int mode);
+
+ /** Coins trouvés dans une image de luminance réduite (512 px au plus), ou null. */
+ static float[] corners(byte[] gray,int w,int h){
+  if(w<32||h<32||!engine())return null;
+  int[] p=detectCorners(gray,w,h);
+  if(p==null||p.length!=8)return null;
+  float[] c=new float[8];
+  for(int i=0;i<8;i+=2){
+   // Légèrement à l'intérieur de la feuille, pour ne pas garder un liseré du fond
+   c[i]=clamp((p[i]+(i==0||i==6?1f:0f))/w);
+   c[i+1]=clamp((p[i+1]+(i<4?1f:0f))/h);
+  }
+  return valid(c)?c:null;
+ }
+ static float[] corners(Bitmap page){
+  float scale=Math.min(1f,400f/Math.max(page.getWidth(),page.getHeight()));
+  int w=Math.round(page.getWidth()*scale),h=Math.round(page.getHeight()*scale);
+  if(w<32||h<32)return null;
+  Bitmap small=Bitmap.createScaledBitmap(page,w,h,true);
+  int[] pixels=new int[w*h];small.getPixels(pixels,0,w,0,0,w,h);
+  if(small!=page)small.recycle();
   byte[] gray=new byte[w*h];
   for(int i=0;i<gray.length;i++){
    int c=pixels[i];
    gray[i]=(byte)((77*Color.red(c)+150*Color.green(c)+29*Color.blue(c))>>8);
   }
-  if(!engine())return false;
-  int[] points=detectCorners(gray,w,h);
-  if(points==null||points.length!=8)return false;
+  return corners(gray,w,h);
+ }
+ private static float clamp(float v){return Math.max(0,Math.min(1,v));}
+
+ /** Les quatre coins forment-ils un quadrilatère convexe, dans l'ordre ? */
+ static boolean valid(float[] p){
+  if(p==null||p.length!=8)return false;
+  for(float v:p)if(!(v>=0&&v<=1))return false;
   for(int i=0;i<8;i+=2){
-   // Légèrement à l'intérieur de la feuille, pour ne pas garder un liseré du fond
-   float x=points[i]+(i==0||i==6?1:0);
-   float y=points[i+1]+(i<4?1:0);
-   corners[i]=Math.max(0,Math.min(width,x*width/w));
-   corners[i+1]=Math.max(0,Math.min(height,y*height/h));
+   int j=(i+2)%8,k=(i+4)%8;
+   if((p[j]-p[i])*(p[k+1]-p[j+1])-(p[j+1]-p[i+1])*(p[k]-p[j])<.002f)return false;
   }
-  invalidate();return true;
+  return true;
  }
  static Bitmap read(ImageDecoder.Source src,int limit)throws IOException{
   return ImageDecoder.decodeBitmap(src,(d,i,s)->{
@@ -49,75 +61,43 @@ final class Scan extends View {
    d.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
   });
  }
- void reset(){
-  float w=page.getWidth(),h=page.getHeight();
-  System.arraycopy(new float[]{0,0,w,0,w,h,0,h},0,corners,0,8);invalidate();
- }
- Matrix fit(){
+ static Bitmap read(File f,int limit)throws IOException{return read(ImageDecoder.createSource(f),limit);}
+
+ /** Redresse et filtre. Filtres : 0 original, 1 gris, 2 magique, 3 noir et blanc. */
+ static Bitmap render(Bitmap page,float[] corners,int filter,int turn,int limit){
+  if(!valid(corners))throw new IllegalArgumentException("Coins invalides");
+  float[] p=new float[8];
+  for(int i=0;i<8;i+=2){p[i]=corners[i]*page.getWidth();p[i+1]=corners[i+1]*page.getHeight();}
+  double wide=Math.max(side(p,0,2),side(p,6,4)),high=Math.max(side(p,0,6),side(p,2,4));
+  double scale=Math.min(1,limit/Math.max(wide,high));
+  int w=Math.max(1,(int)Math.round(wide*scale)),h=Math.max(1,(int)Math.round(high*scale));
   Matrix m=new Matrix();
-  m.setRectToRect(new RectF(0,0,page.getWidth(),page.getHeight()),new RectF(16*unit,16*unit,getWidth()-16*unit,getHeight()-16*unit),Matrix.ScaleToFit.CENTER);
-  return m;
- }
- protected void onDraw(Canvas c){
-  Matrix m=fit();c.drawBitmap(page,m,null);
-  float[] p=corners.clone();m.mapPoints(p);
-  pen.setColor(0xff009c94);pen.setStrokeWidth(2*unit);
-  for(int i=0;i<8;i+=2){
-   c.drawLine(p[i],p[i+1],p[(i+2)%8],p[(i+3)%8],pen);
-   c.drawCircle(p[i],p[i+1],10*unit,pen);
-  }
- }
- public boolean onTouchEvent(MotionEvent e){
-  getParent().requestDisallowInterceptTouchEvent(true);
-  Matrix inv=new Matrix();fit().invert(inv);
-  float[] p={e.getX(),e.getY()};inv.mapPoints(p);
-  if(e.getAction()==0){
-   double min=Double.MAX_VALUE;
-   for(int i=0;i<8;i+=2){
-    double d=Math.hypot(p[0]-corners[i],p[1]-corners[i+1]);
-    if(d<min){min=d;active=i;}
-   }
-  }
-  if(e.getAction()==2){
-   corners[active]=Math.min(page.getWidth(),Math.max(0,p[0]));
-   corners[active+1]=Math.min(page.getHeight(),Math.max(0,p[1]));invalidate();
-  }
-  return true;
- }
- int side(int i,int j){return (int)Math.hypot(corners[i]-corners[j],corners[i+1]-corners[j+1]);}
- private static native boolean cleanPage(int[] pixels,int width,int height,int mode);
- /** Les quatre coins forment-ils un quadrilatère convexe, dans l'ordre ? */
- boolean valid(){
-  float[] p=corners;
-  for(int i=0;i<8;i+=2){
-   int j=(i+2)%8,k=(i+4)%8;
-   if((p[j]-p[i])*(p[k+1]-p[j+1])-(p[j+1]-p[i+1])*(p[k]-p[j])<100)return false;
-  }
-  return true;
- }
- /** Redresse et filtre la page. À appeler hors du fil de l'interface. */
- Bitmap render(int mode,int limit){
-  float[] p=corners;
-  if(!valid())throw new IllegalArgumentException();
-  int w=Math.max(side(0,2),side(6,4)),h=Math.max(side(0,6),side(2,4));
-  float scale=Math.min(1f,(float)limit/Math.max(w,h));
-  w=Math.max(1,Math.round(w*scale));h=Math.max(1,Math.round(h*scale));
-  Matrix m=new Matrix();
-  if(!m.setPolyToPoly(p,0,new float[]{0,0,w,0,w,h,0,h},0,4))throw new IllegalArgumentException();
+  if(!m.setPolyToPoly(p,0,new float[]{0,0,w,0,w,h,0,h},0,4))throw new IllegalArgumentException("Coins invalides");
   Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
   Canvas c=new Canvas(b);c.drawColor(Color.WHITE);
-  Paint paint=new Paint(3);
-  if(mode==1){
+  Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+  if(filter==1){
    ColorMatrix cm=new ColorMatrix();cm.setSaturation(0);
    paint.setColorFilter(new ColorMatrixColorFilter(cm));
   }
   c.drawBitmap(page,m,paint);
-  if(mode==2||mode==3){
-   int[] pixels=new int[w*h];
-   b.getPixels(pixels,0,w,0,0,w,h);
-   if(!engine()||!cleanPage(pixels,w,h,mode))throw new IllegalStateException("Filtre indisponible");
+  if(filter>=2){
+   int[] pixels=new int[w*h];b.getPixels(pixels,0,w,0,0,w,h);
+   if(!engine()||!cleanPage(pixels,w,h,filter))throw new IllegalStateException("Filtre indisponible");
    b.setPixels(pixels,0,w,0,0,w,h);
   }
-  return b;
+  if(turn%360==0)return b;
+  Matrix r=new Matrix();r.postRotate(turn);
+  Bitmap turned=Bitmap.createBitmap(b,0,0,w,h,r,true);
+  if(turned!=b)b.recycle();
+  return turned;
+ }
+ private static double side(float[] p,int i,int j){return Math.hypot(p[i]-p[j],p[i+1]-p[j+1]);}
+
+ static void jpeg(Bitmap b,File target,int quality)throws IOException{
+  try(FileOutputStream out=new FileOutputStream(target)){
+   if(!b.compress(Bitmap.CompressFormat.JPEG,quality,out))throw new IOException("Écriture impossible");
+   out.getFD().sync();
+  }
  }
 }

@@ -2,52 +2,64 @@
 
 # OFF — Offline File Flow
 
-Scanner de documents pour Android 10 ou ultérieur (ARM64). Version 0.7 · Rust et Tauri 2 · [Inventaire fonctionnel](FONCTIONS.md)
+Scanner de documents et boîte à outils PDF pour Android 10 ou ultérieur (ARM64). Version 0.8 · Rust et Tauri 2 · [Inventaire fonctionnel](FONCTIONS.md)
 
 **[Télécharger OFF.apk](https://github.com/nicklaus0007-cloud/off/releases/latest)**
 
+## Ce que fait OFF
+
+- **Scanner** : document, carte d'identité (recto et verso sur une feuille A4), livre (double page séparée), tableau blanc, photo. Le cadre suit la feuille en direct. Déclenchement automatique et flash au choix.
+- **Lire le texte** : reconnaissance du français et de l'anglais sur le téléphone. Le PDF devient sélectionnable et ses mots sont trouvés par la recherche.
+- **Convertir** : PDF vers Word, Excel, PowerPoint, JPG et texte ; Word, Excel, PowerPoint et images vers PDF.
+- **Modifier un PDF** : fusionner, extraire, réordonner, pivoter, supprimer ou ajouter des pages, annoter, filigrane, compresser, plusieurs pages par feuille.
+- **Signer et protéger** : signature manuscrite, mot de passe (AES 256 bits).
+
+Tout s'exécute sur le téléphone, sans compte ni publicité. Thème clair, sombre ou identique au téléphone, au choix dans les réglages.
+
+### Limites connues
+
+- Les conversions vers Word et Excel reprennent le texte et les colonnes, pas la mise en page exacte. En PowerPoint, chaque page devient une image.
+- Word, Excel et PowerPoint vers PDF : texte et tableaux, sans images ni styles avancés. Les anciens formats `.doc`, `.xls` et `.ppt` ne sont pas lus.
+- La recherche dans le contenu porte sur les documents déjà passés par « Texte ».
+- La détection des bords est meilleure avec une feuille claire sur un fond plus sombre.
+- La signature est un dessin ajouté à la page, pas une signature électronique certifiée.
+
 ## Confidentialité
 
-OFF ne demande aucune autorisation Android : ni notifications, ni stockage, ni appareil photo, ni Internet. Sans l'autorisation Internet, l'application ne peut envoyer aucune donnée. Chaque compilation vérifie l'APK signé et échoue si une autorisation apparaît.
+OFF demande une seule autorisation Android : **l'appareil photo**, au premier scan. En cas de refus, l'import d'images reste possible. OFF n'a ni accès à Internet, ni notifications, ni accès général au stockage. Sans l'autorisation Internet, l'application ne peut envoyer aucune donnée. Chaque compilation vérifie l'APK signé et échoue si une autre autorisation apparaît.
 
-- **Photo** : prise par l'application photo du téléphone, qui gère ses propres autorisations.
 - **Documents** : gardés dans le stockage privé de OFF.
-- **Cloud, uniquement si vous le choisissez** : « Enregistrer vers… » et « Partager » ouvrent les écrans d'Android. Google Drive, OneDrive ou un autre service y apparaît si son application est installée et connectée sur le téléphone. C'est elle qui se charge de l'envoi. OFF ne connaît ni compte ni mot de passe.
+- **Cloud, uniquement si vous le choisissez** : « Partager » et « Choisir l'emplacement » ouvrent les écrans d'Android. Google Drive, OneDrive ou un autre service y apparaît si son application est installée et connectée. C'est elle qui se charge de l'envoi. OFF ne connaît ni compte ni mot de passe.
 
-## Utilisation
+Désinstaller OFF efface ses documents. Utiliser d'abord **Réglages, Sauvegarder tous mes documents**.
 
-1. Créer un dossier, puis **Scanner une page** ou **Importer des images** (plusieurs à la fois).
-2. Ajuster les quatre coins si nécessaire, puis choisir un rendu : couleur d'origine, gris, couleur améliorée ou noir et blanc. Vérifier les signatures et les traits pâles avant de valider en noir et blanc.
-3. **Ajouter et scanner** enchaîne directement avec la page suivante.
-4. Ordonner les pages, puis **Créer le PDF** en haute qualité ou en format compact. Le brouillon n'est effacé qu'après relecture du PDF.
-5. Ouvrir le PDF pour l'enregistrer dans Téléchargements/OFF, le partager, le renommer ou le supprimer.
+## Mise à jour
 
-OFF suit le thème clair ou sombre du téléphone.
-
-Désinstaller OFF efface ses documents. Utiliser d'abord **Enregistrer tous les PDF** dans chaque dossier.
-
-## Mise à jour depuis la version 0.6
-
-Les versions d'essai étaient signées avec une clé différente à chaque compilation. Il faut enregistrer ses PDF, désinstaller l'ancienne version, puis installer la nouvelle. À partir de la 0.7, la clé est permanente : les mises à jour s'installent par-dessus et gardent les documents.
+Depuis la 0.7, la nouvelle version s'installe par-dessus et garde les documents. Un brouillon non terminé devient un PDF « Brouillon récupéré ». Depuis la 0.6 ou avant, enregistrer ses PDF et désinstaller d'abord : la clé de signature était différente.
 
 ## Architecture
 
 | Élément | Rôle |
 |---|---|
-| `ui/` et `src-tauri/src/lib.rs` | Accueil, recherche et dossiers |
-| `src-tauri/src/detect.rs` | Détection des quatre coins |
-| `src-tauri/src/cleanup.rs` | Correction des ombres, noir et blanc |
-| `src/Main.java`, `src/Scan.java` | Capture, cadrage, brouillon et documents |
-| `src/Pdf.java` | Écriture des PDF, images JPEG conservées telles quelles |
-| `src/Files.java` | Prêt d'un PDF en lecture seule à l'application choisie |
+| `ui/` | Interface complète |
+| `src-tauri/src/lib.rs`, `android/ScannerPlugin.kt` | Liaison entre l'interface et Android |
+| `src-tauri/src/detect.rs`, `cleanup.rs` | Détection des coins, correction des ombres, noir et blanc |
+| `src/Camera.java` | Appareil photo et cadre en direct |
+| `src/Session.java`, `src/Scan.java` | Scan en cours et traitement des images |
+| `src/Engine.java`, `src/Store.java` | Opérations et rangement des fichiers |
+| `src/Docs.java`, `src/Pdf.java` | Outils et écriture des PDF |
+| `src/Ocr.java`, `src/Office.java` | Reconnaissance de texte, fichiers Office |
+| `src/Files.java`, `src/Exchange.java` | Prêt en lecture seule et enregistrement dans Téléchargements |
+
+Bibliothèques embarquées : [CameraX](https://developer.android.com/media/camera/camerax), [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android) et [Tesseract4Android](https://github.com/adaptech-cz/Tesseract4Android) (licence Apache 2.0), modèles [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) (Apache 2.0), vérifiés par empreinte à la compilation.
 
 ## Compilation et publication
 
-[.github/workflows/android.yml](.github/workflows/android.yml) teste le moteur et les PDF, compile, contrôle les autorisations, puis exécute un parcours complet sur des émulateurs Android 11 et 16 (`tests/phone.py`).
+[.github/workflows/android.yml](.github/workflows/android.yml) teste le moteur, les PDF et les fichiers Office, compile, contrôle les autorisations, puis exécute un parcours complet sur des émulateurs Android 11 et 16 (`tests/phone.py`).
+
+`python tests/preview.py` affiche l'interface dans un navigateur, avec un faux moteur.
 
 La publication demande deux secrets GitHub Actions : `OFF_KEYSTORE_BASE64` et `OFF_KEYSTORE_PASSWORD`. Sans eux, l'APK est signé avec une clé jetable et n'est pas publié. Pour publier une version, augmenter le numéro dans `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, `package.json` et `AndroidManifest.xml`.
-
-Le script `build.ps1` reconstruit l'ancien prototype Java sans Tauri.
 
 ## Référence
 

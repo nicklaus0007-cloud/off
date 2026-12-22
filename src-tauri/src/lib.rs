@@ -4,7 +4,7 @@ mod detect;
 
 use serde::Serialize;
 use std::{fs, path::PathBuf};
-use tauri::{Manager, State, plugin::PluginHandle, Wry};
+use tauri::{AppHandle, Manager, State, plugin::PluginHandle, Wry};
 
 struct Scanner(PluginHandle<Wry>);
 impl Scanner {
@@ -16,16 +16,24 @@ impl Scanner {
 }
 
 #[derive(Serialize)]
-struct Folder {
-    name: String,
-    documents: Vec<String>,
+struct Document {
+    title: String,
+    id: String,
     bytes: u64,
-    pages: usize,
+    /// Milliseconds since 1970.
+    modified: u64,
 }
 
+#[derive(Serialize)]
+struct Folder {
+    name: String,
+    documents: Vec<Document>,
+}
+
+/// Same rule as Store.NAME on the Java side. Hidden working folders start with a dot.
 fn valid(name: &str) -> bool {
     !name.trim().is_empty() && name.chars().count() <= 48 &&
-        name.chars().all(|c| c.is_alphanumeric() || " _()-".contains(c))
+        name.chars().all(|c| c.is_alphanumeric() || " _()'’-".contains(c))
 }
 
 #[tauri::command]
@@ -36,32 +44,34 @@ async fn folders(scanner: State<'_, Scanner>) -> Result<Vec<Folder>, String> {
         let name = entry.file_name().to_string_lossy().to_string();
         if !valid(&name) || !path.is_dir() || path.is_symlink() { continue; }
         let mut documents = Vec::new();
-        let mut bytes = 0;
         for file in fs::read_dir(&path).map_err(|e| e.to_string())?.flatten() {
-            if file.path().extension().is_some_and(|ext| ext == "pdf") {
-                bytes += file.metadata().map(|m| m.len()).unwrap_or_default();
-                documents.push(file.file_name().to_string_lossy().to_string());
-            }
+            let path = file.path();
+            if path.extension().is_none_or(|ext| ext != "pdf") { continue; }
+            let Ok(meta) = file.metadata() else { continue };
+            documents.push(Document {
+                title: path.file_stem().unwrap_or_default().to_string_lossy().to_string(),
+                id: format!("{name}/{}", file.file_name().to_string_lossy()),
+                bytes: meta.len(),
+                modified: meta.modified().ok()
+                    .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                    .map_or(0, |d| d.as_millis() as u64),
+            });
         }
-        let pages = fs::read_dir(path.join("pages")).into_iter().flatten().flatten()
-            .filter(|f| f.path().extension().is_some_and(|ext| ext == "jpg")).count();
-        documents.sort();
-        result.push(Folder { name, documents, bytes, pages });
+        documents.sort_by_key(|d| std::cmp::Reverse(d.modified));
+        result.push(Folder { name, documents });
     }
     result.sort_by_key(|f| f.name.to_lowercase());
     Ok(result)
 }
 
+/// Runs one operation of the Android engine (Engine.java). It may last as long as the camera stays open.
 #[tauri::command]
-async fn open_folder(scanner: State<'_, Scanner>, name: String) -> Result<(), String> {
-    let name = name.trim();
-    if !valid(name) { return Err("Nom invalide. Utilisez des lettres, chiffres, espaces ou tirets.".into()); }
-    let dir = scanner.root()?.join(name);
-    if dir.is_symlink() { return Err("Dossier invalide".into()); }
-    fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-    scanner.0.run_mobile_plugin::<serde_json::Value>("openFolder", serde_json::json!({"name": name}))
-        .map_err(|e| e.to_string())?;
-    Ok(())
+async fn native(app: AppHandle, op: String, args: serde_json::Value) -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<Scanner>().0
+            .run_mobile_plugin("run", serde_json::json!({"op": op, "args": args.to_string()}))
+            .map_err(|e| e.to_string())
+    }).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::mobile_entry_point]
@@ -73,7 +83,7 @@ pub fn run() {
                 app.manage(Scanner(handle));
                 Ok(())
             }).build())
-        .invoke_handler(tauri::generate_handler![folders, open_folder])
+        .invoke_handler(tauri::generate_handler![folders, native])
         .run(tauri::generate_context!())
         .expect("OFF");
 }

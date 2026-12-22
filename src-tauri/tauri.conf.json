@@ -1,12 +1,12 @@
 {
   "productName": "OFF",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "identifier": "app.off.local",
   "build": {"frontendDist": "../ui"},
   "app": {
     "withGlobalTauri": true,
     "windows": [{"title":"OFF"}],
-    "security": {"csp":"default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data:"}
+    "security": {"csp":"default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:"}
   },
   "bundle":{"android":{"minSdkVersion":29},"icon":[]}
 }

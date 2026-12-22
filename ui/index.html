@@ -5,23 +5,16 @@
 <meta name="color-scheme" content="light dark">
 <title>OFF — Offline File Flow</title>
 <link rel="icon" href="off.png">
+<script src="theme.js"></script>
 <link rel="stylesheet" href="app.css">
-<header><img src="off.png" width="64" height="64" alt=""><div><strong>OFF</strong><small>OFFLINE FILE FLOW</small></div><span>● &nbsp; Local</span></header>
-<main>
-<h1>Mes dossiers</h1>
-<p id="stats" aria-live="polite">Lecture de la bibliothèque…</p>
-<input type="search" id="search" placeholder="Rechercher un dossier ou un PDF" aria-label="Recherche">
-<section id="list"></section>
-<p id="error" role="alert"></p>
-</main>
-<footer><button id="new">＋ &nbsp; Nouveau dossier</button></footer>
-<dialog>
-<form>
-<h2>Nouveau dossier</h2>
-<input id="name" required maxlength="48" placeholder="Nom du dossier" aria-label="Nom du dossier">
-<button>Créer et ouvrir</button>
-<button type="button" id="cancel">Annuler</button>
-</form>
-</dialog>
+<body>
+<main id="view"></main>
+<nav id="tabs" aria-label="Navigation"></nav>
+<div id="shade" hidden></div>
+<section id="sheet" tabindex="-1" role="dialog" aria-modal="true" hidden></section>
+<div id="busy" role="status" hidden><div><i></i><p></p></div></div>
+<div id="toast" role="alert" hidden></div>
+<script src="icons.js"></script>
 <script src="app.js"></script>
+</body>
 </html>

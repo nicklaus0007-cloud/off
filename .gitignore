@@ -9,3 +9,4 @@ src-tauri/target/
 essai/
 captures/
 *.p12
+.claude/
