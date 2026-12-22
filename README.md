@@ -2,7 +2,7 @@
 
 # OFF — Offline File Flow
 
-OFF permet de numériser des documents sur Android, de corriger le cadrage et de composer des PDF multipages. Les documents restent sur le téléphone. Aucun compte, aucune autorisation demandée et aucune synchronisation.
+OFF scanne des documents sur Android, lit leur texte, les convertit (PDF, Word, Excel, PowerPoint, images), et permet de les signer, de les annoter et de les protéger. Tout se passe sur le téléphone : aucun compte, aucun accès à Internet, aucune notification. La seule autorisation demandée est l'appareil photo, au premier scan.
 
 **[Télécharger OFF.apk](https://github.com/nicklaus0007-cloud/off/releases/latest)**
 
