@@ -27,6 +27,7 @@ const ICONS = {
   grid: "M4 4h6v7H4zM14 4h6v7h-6zM4 14h6v6H4zM14 14h6v6h-6z",
   rotate: "M19 12a7 7 0 1 1-2.500-5.400M17 3v4h-4",
   crop: "M7 3v14h14M3 7h14v14",
+  compare: "M4 5h7v14H4zM13 5h7v14h-7M11 3v18",
   filter: "M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18",
   trash: "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5",
   drop: "M12 3.500c4 4.500 6 7.500 6 10.500a6 6 0 0 1-12 0c0-3 2-6 6-10.500z",

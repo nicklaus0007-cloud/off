@@ -2,13 +2,13 @@
 
 ## Inventaire fonctionnel
 
-Comparaison avec les fonctions annoncées publiquement par [CamScanner](https://play.google.com/store/apps/details?hl=fr&id=com.intsig.camscanner). État de la version 0.8.
+Comparaison avec les fonctions annoncées publiquement par [CamScanner](https://play.google.com/store/apps/details?hl=fr&id=com.intsig.camscanner). État de la version 0.9.
 
 | Domaine | Dans OFF 0.8 | Absent |
 |---|---|---|
 | Prise de vue | Cadre en direct, pages à la suite, déclenchement automatique, flash, import | |
 | Modes | Document, carte d'identité, livre, tableau blanc, photo | Photo d'identité, comptage d'objets, mesure |
-| Image | Original, gris, magique (ombres atténuées), noir et blanc, coins déplaçables, rotation | Restauration de vieilles photos, effacement de zones |
+| Image | Onze filtres avec vignettes et comparaison, coins repérés seuls et déplaçables avec une loupe, rotation | Restauration de vieilles photos, effacement de zones |
 | Texte | Français et anglais, copie, partage, PDF sélectionnable, recherche | Autres langues, traduction |
 | Conversions | PDF vers Word, Excel, PowerPoint, JPG, texte. Word, Excel, PowerPoint et JPG vers PDF | Mise en page à l'identique |
 | Outils PDF | Fusion, extraction, ordre, rotation, suppression, ajout, filigrane, compression, 2 ou 4 pages par feuille | Modification du texte d'un PDF |

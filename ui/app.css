@@ -72,10 +72,20 @@ input::placeholder{color:var(--soft);opacity:1}
 .quad polygon{fill:#14b8a630;stroke:#14b8a6;stroke-width:2;vector-effect:non-scaling-stroke}
 .dot{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;touch-action:none;display:grid;place-items:center}
 .dot:after{content:"";width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid #0b9c8f;box-shadow:0 1px 4px #0006}
-.pager{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#101724d9;color:#fff;border-radius:24px;line-height:1.4;white-space:nowrap}
+.pager{position:absolute;bottom:10px;left:10px;display:flex;align-items:center;background:#101724d9;color:#fff;border-radius:24px;line-height:1.4;white-space:nowrap}
 .strip{display:flex;overflow-x:auto;padding:10px 12px;flex:none}
 .strip button{margin-right:8px;border-radius:14px;padding:0 14px;min-height:44px;background:var(--field);white-space:nowrap;font-size:14px}
 .strip button[aria-pressed=true]{background:var(--accent);color:var(--on);font-weight:600}
+.looks button{width:78px;flex:none;padding:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--field);border:2px solid transparent;border-radius:12px;white-space:normal}
+.looks img{display:block;width:100%;height:74px;object-fit:cover;object-position:top;background:var(--line)}
+.looks span{display:grid;place-items:center;height:34px;width:100%;font-size:11.5px;line-height:1.15;padding:0 3px;text-align:center}
+.looks button[aria-pressed=true]{border-color:var(--accent)}
+.compare{position:absolute;bottom:10px;right:10px;display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;background:#101724d9;color:#fff;font-size:13px;touch-action:none;-webkit-user-select:none;user-select:none}
+.compare svg{width:18px;height:18px;margin-right:6px}
+.glass{position:absolute;top:12px;left:12px;width:132px;height:132px;border-radius:50%;overflow:hidden;border:3px solid #14b8a6;box-shadow:0 4px 16px #0008;pointer-events:none;z-index:3;isolation:isolate}
+.glass.right{left:auto;right:12px}
+.glass[hidden]{display:none}
+.glass canvas{border-radius:50%}
 .choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .choice button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:84px;padding:8px 4px;font-size:14px;background:var(--card);border:2px solid var(--line);border-radius:16px}
 .choice svg{margin-bottom:6px}

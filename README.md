@@ -9,6 +9,8 @@ Scanner de documents et boîte à outils PDF pour Android 10 ou ultérieur (ARM6
 ## Ce que fait OFF
 
 - **Scanner** : document, carte d'identité (recto et verso sur une feuille A4), livre (double page séparée), tableau blanc, photo. Le cadre suit la feuille en direct. Déclenchement automatique et flash au choix.
+- **Recadrer** : les quatre bords sont repérés seuls, même sur une table claire. Une loupe s'ouvre pendant le déplacement d'un coin.
+- **Filtres** : éclaircir, améliorer, magique, sans ombre, noir et blanc, gris, éco, inverser, sans filigrane, sans stylo couleur. Vignettes d'aperçu et bouton « Comparer ».
 - **Lire le texte** : reconnaissance du français et de l'anglais sur le téléphone. Le PDF devient sélectionnable et ses mots sont trouvés par la recherche.
 - **Convertir** : PDF vers Word, Excel, PowerPoint, JPG et texte ; Word, Excel, PowerPoint et images vers PDF.
 - **Modifier un PDF** : fusionner, extraire, réordonner, pivoter, supprimer ou ajouter des pages, annoter, filigrane, compresser, plusieurs pages par feuille.
@@ -21,7 +23,8 @@ Tout s'exécute sur le téléphone, sans compte ni publicité. Thème clair, som
 - Les conversions vers Word et Excel reprennent le texte et les colonnes, pas la mise en page exacte. En PowerPoint, chaque page devient une image.
 - Word, Excel et PowerPoint vers PDF : texte et tableaux, sans images ni styles avancés. Les anciens formats `.doc`, `.xls` et `.ppt` ne sont pas lus.
 - La recherche dans le contenu porte sur les documents déjà passés par « Texte ».
-- La détection des bords est meilleure avec une feuille claire sur un fond plus sombre.
+- La détection a besoin d'un bord visible : une feuille blanche sur une nappe blanche se recadre à la main.
+- « Sans filigrane » efface les marques pâles et peut affaiblir un texte gris clair. « Sans stylo couleur » efface les encres de couleur, y compris un tampon ou un logo, mais pas le stylo noir.
 - La signature est un dessin ajouté à la page, pas une signature électronique certifiée.
 
 ## Confidentialité

@@ -53,12 +53,24 @@ final class Engine {
 
  static JSONObject run(Activity c,String op,JSONObject a)throws Exception{
   prepare(c);
-  if(!op.equals("image")&&!op.equals("scanImage"))progress="";
+  if(!op.equals("image")&&!op.equals("scanImage")&&!op.equals("scanLooks"))progress="";
   switch(op){
    case "prepare":return new JSONObject();
    // Scan en cours
    case "scan":return Session.state(c);
    case "scanImage":return new JSONObject().put("src",data(Session.image(c,a.getString("id"),a.optBoolean("raw"),a.optInt("size",900)),82));
+   case "scanPlain":return new JSONObject().put("src",data(Session.looks(c,a.getString("id"),a.optInt("size",900),0)[0],82));
+   case "scanLooks":{
+    int[] all=new int[Scan.FILTERS];for(int i=0;i<all.length;i++)all[i]=i;
+    JSONArray looks=new JSONArray();
+    for(Bitmap b:Session.looks(c,a.getString("id"),260,all))looks.put(data(b,70));
+    return new JSONObject().put("looks",looks);
+   }
+   case "scanDetect":{
+    float[] q=Session.detect(c,a.getString("id"));JSONObject o=new JSONObject().put("found",q!=null);
+    if(q!=null){JSONArray corners=new JSONArray();for(float v:q)corners.put((double)v);o.put("corners",corners);}
+    return o;
+   }
    case "scanChange":return Session.change(c,a);
    case "scanOrder":return Session.order(c,a.getJSONArray("ids"));
    case "scanClear":Session.clear(c);return new JSONObject();

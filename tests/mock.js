@@ -4,7 +4,7 @@
   const doc = (folder, title, days) => ({title, id: folder + "/" + title + ".pdf", bytes: 250000 + days * 91000, modified: now - days * 864e5})
   const data = [{name: "Factures", documents: [doc("Factures", "Facture électricité novembre", 1), doc("Factures", "Facture internet", 20)]}, {name: "Mes scans", documents: [doc("Mes scans", "Contrat de location", 0), doc("Mes scans", "Protégé", 3), doc("Mes scans", "Un titre particulièrement long pour voir la coupe", 5)]}]
   let pages = [], sign = ""
-  const page = () => ({id: "p" + Math.random(), filter: 2, turn: 0, found: true, corners: [.1, .08, .9, .1, .92, .93, .08, .9]})
+  const page = () => ({id: "p" + Math.random(), filter: 5, turn: 0, found: true, corners: [.1, .08, .9, .1, .92, .93, .08, .9]})
   window.calls = []
   window.__TAURI__ = {core: {invoke: async (cmd, {op, args} = {}) => {
     if (op !== "progress") calls.push([cmd, op, args])
@@ -15,6 +15,9 @@
       case "camera": pages.push(page(), page()); return {how: "done", mode: args.mode}
       case "pick": return args.kind === "image" ? (pages.push(page()), {docs: [], pages: 1, errors: []}) : {docs: [data[1].documents[0].id], pages: 0, errors: []}
       case "scanImage": return {src: sheet("scan")}
+      case "scanPlain": return {src: sheet("sans filtre")}
+      case "scanLooks": return {looks: Array.from({length: 11}, (_, i) => sheet(i))}
+      case "scanDetect": return {found: true, corners: [.12, .1, .88, .1, .88, .9, .12, .9]}
       case "scanChange": Object.assign(pages.find(p => p.id === args.id), args); return {}
       case "scanOrder": pages = args.ids.map(i => pages.find(p => p.id === i)); return {}
       case "scanClear": pages = []; return {}

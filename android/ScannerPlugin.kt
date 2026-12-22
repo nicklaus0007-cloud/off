@@ -56,7 +56,7 @@ class ScannerPlugin(private val host: Activity) : Plugin(host) {
                 }
                 null
             }
-            else -> work(invoke, input.op in setOf("image", "scanImage", "scan", "search")) {
+            else -> work(invoke, input.op in setOf("image", "scanImage", "scanPlain", "scanLooks", "scan", "search")) {
                 Engine.run(host, input.op, args)
             }
         }

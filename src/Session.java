@@ -28,7 +28,7 @@ final class Session {
    if(!found)q=Scan.FULL.clone();
    JSONObject s=state(c);JSONArray pages=s.getJSONArray("pages");
    s.put("mode",mode);
-   int filter="id".equals(mode)||"photo".equals(mode)?0:2;
+   int filter="id".equals(mode)||"photo".equals(mode)?0:5;
    List<float[]> quads=new ArrayList<>();
    if("book".equals(mode)){
     float tx=(q[0]+q[2])/2,ty=(q[1]+q[3])/2,bx=(q[6]+q[4])/2,by=(q[7]+q[5])/2;
@@ -66,6 +66,25 @@ final class Session {
   JSONObject p=find(state(c).getJSONArray("pages"),id);
   return Scan.read(original?raw(c,p.getString("raw")):done(c,id),size);
  }
+ /** Aperçu d'une page redressée, avec le filtre donné : une seule image, ou toutes pour les vignettes. */
+ static Bitmap[] looks(Context c,String id,int size,int... filters)throws Exception{
+  File photo;float[] q;int turn;
+  synchronized(Session.class){
+   JSONObject p=find(state(c).getJSONArray("pages"),id);
+   photo=raw(c,p.getString("raw"));q=quad(p.getJSONArray("corners"));turn=p.getInt("turn");
+  }
+  Bitmap source=Scan.read(photo,Math.min(SOURCE,size*2));
+  try{
+   Bitmap[] out=new Bitmap[filters.length];
+   for(int i=0;i<out.length;i++)out[i]=Scan.render(source,q,filters[i],turn,size);
+   return out;
+  }finally{source.recycle();}
+ }
+ /** Coins repérés sur la photo d'origine, ou null. */
+ static float[] detect(Context c,String id)throws Exception{
+  Bitmap b=image(c,id,true,1200);
+  try{return Scan.corners(b);}finally{b.recycle();}
+ }
  /** Modifie une page. Avec « all », le filtre s'applique à toutes. */
  static synchronized JSONObject change(Context c,JSONObject a)throws Exception{
   JSONObject s=state(c);JSONArray pages=s.getJSONArray("pages");
@@ -75,7 +94,7 @@ final class Session {
   int n=0;
   for(JSONObject p:targets){
    Engine.progress="Page "+(++n)+" sur "+targets.size();
-   if(a.has("filter"))p.put("filter",Math.max(0,Math.min(3,a.getInt("filter"))));
+   if(a.has("filter"))p.put("filter",Math.max(0,Math.min(Scan.FILTERS-1,a.getInt("filter"))));
    if(a.has("turn"))p.put("turn",((a.getInt("turn")%360)+360)%360);
    if(a.has("corners"))p.put("corners",a.getJSONArray("corners"));
    Bitmap b=Scan.read(raw(c,p.getString("raw")),SOURCE);

@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.off.local" android:versionCode="8000" android:versionName="0.8.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.off.local" android:versionCode="9000" android:versionName="0.9.0">
  <!-- Seule autorisation de OFF, demandée au premier scan -->
  <uses-permission android:name="android.permission.CAMERA"/>
  <uses-feature android:name="android.hardware.camera.any" android:required="false"/>

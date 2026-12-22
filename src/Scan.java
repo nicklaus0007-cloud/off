@@ -11,19 +11,19 @@ final class Scan {
   if(!loaded)try{System.loadLibrary("off_lib");loaded=true;}catch(UnsatisfiedLinkError e){return false;}
   return true;
  }
- private static native int[] detectCorners(byte[] gray,int width,int height);
+ private static native float[] detectCorners(byte[] gray,int width,int height);
  private static native boolean cleanPage(int[] pixels,int width,int height,int mode);
 
  /** Coins trouvés dans une image de luminance réduite (512 px au plus), ou null. */
  static float[] corners(byte[] gray,int w,int h){
   if(w<32||h<32||!engine())return null;
-  int[] p=detectCorners(gray,w,h);
+  float[] p=detectCorners(gray,w,h);
   if(p==null||p.length!=8)return null;
   float[] c=new float[8];
   for(int i=0;i<8;i+=2){
    // Légèrement à l'intérieur de la feuille, pour ne pas garder un liseré du fond
-   c[i]=clamp((p[i]+(i==0||i==6?1f:0f))/w);
-   c[i+1]=clamp((p[i+1]+(i<4?1f:0f))/h);
+   c[i]=clamp((p[i]+.5f+(i==0||i==6?.6f:-.6f))/w);
+   c[i+1]=clamp((p[i+1]+.5f+(i<4?.6f:-.6f))/h);
   }
   return valid(c)?c:null;
  }
@@ -63,7 +63,10 @@ final class Scan {
  }
  static Bitmap read(File f,int limit)throws IOException{return read(ImageDecoder.createSource(f),limit);}
 
- /** Redresse et filtre. Filtres : 0 original, 1 gris, 2 magique, 3 noir et blanc. */
+ /** Nombre de filtres : 0 original, 1 gris, 2 magique, 3 noir et blanc, 4 éclaircir, 5 améliorer, 6 sans ombre,
+  *  7 éco, 8 inverser, 9 sans filigrane, 10 sans stylo couleur. Mêmes numéros dans cleanup.rs et app.js. */
+ static final int FILTERS=11;
+ /** Redresse et filtre. */
  static Bitmap render(Bitmap page,float[] corners,int filter,int turn,int limit){
   if(!valid(corners))throw new IllegalArgumentException("Coins invalides");
   float[] p=new float[8];

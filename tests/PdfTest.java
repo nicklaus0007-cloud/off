@@ -10,7 +10,10 @@ import javax.imageio.ImageIO;
 public class PdfTest {
  static File image(File dir,String name,int w,int h,int type)throws IOException{
   BufferedImage b=new BufferedImage(w,h,type);Graphics2D g=b.createGraphics();
-  g.setColor(new Color(60,48,40));g.fillRect(0,0,w,h);
+  // Cas difficile : table claire avec un reflet, sol sombre en bas, feuille un peu tournée
+  g.setPaint(new RadialGradientPaint(w/2f,0,h*.8f,new float[]{0,1},new Color[]{new Color(212,212,206),new Color(150,150,146)}));g.fillRect(0,0,w,h);
+  g.setColor(new Color(24,20,18));g.fillRect(0,h*24/25,w,h/25+1);
+  g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);g.rotate(.05,w/2.,h/2.);
   g.setColor(new Color(240,240,236));g.fillRect(w/8,h/8,w*3/4,h*3/4);
   g.setColor(Color.BLACK);g.setFont(new Font("SansSerif",Font.PLAIN,w/22));
   for(int i=0;i<12;i++)g.drawString("Ligne "+(i+1)+" du document",w/6,h/5+i*h/20);

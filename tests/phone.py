@@ -224,10 +224,40 @@ def save_pdf():
     try:
         tap("Enregistrer le PDF", wait=10)
     except RuntimeError:
-        # Après l'ouverture du clavier, l'outil de test reçoit parfois une position vide : toucher l'endroit affiché
-        x, y = find("Fichier léger")
-        adb("shell", "input", "tap", "540", str(y + 141))
+        # Clavier ouvert, l'outil de test reçoit parfois des positions vides : le fermer, puis toucher le bouton
+        if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+            back()
+            time.sleep(3)
+        tap("Enregistrer le PDF")
     find("1 / 1", wait=60)
+
+def look(name):
+    """Touche un filtre, en faisant défiler la bande de vignettes si besoin."""
+    for way in ("", "left", "left", "left", "right", "right", "right", "right"):
+        if way:
+            y = strip()
+            a, b = ("900", "250") if way == "left" else ("250", "900")
+            adb("shell", "input", "swipe", a, y, b, y, "400")
+            time.sleep(1.5)
+        for n in nodes():
+            x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds") or "0 0 0 0"))
+            if name in (n.get("text"), n.get("content-desc")) and x2 - x1 > 60 and y2 - y1 > 30:
+                adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+                time.sleep(5)
+                return
+    raise RuntimeError(f"Filtre « {name} » introuvable. À l'écran : {visible()[:30]}")
+
+def strip():
+    """Hauteur de la bande de vignettes : juste au-dessus des boutons du bas."""
+    return str(find("Pivoter")[1] - 260)
+
+def loupe():
+    """Déplace lentement le premier coin et capture la loupe pendant le geste."""
+    x, y = find("Coin 1")
+    move = subprocess.Popen(["adb", "shell", "input", "swipe", str(x), str(y), str(x + 60), str(y + 60), "6000"])
+    time.sleep(3)
+    shot("loupe")
+    move.wait(timeout=30)
 
 def index(name):
     adb("shell", "touch", f"/sdcard/Download/{name}")
@@ -267,16 +297,20 @@ def run():
     time.sleep(3)
     shot("verifier")
     tap("Recadrer")
-    find("Contour proposé")
+    find("Détecter les bords")
     time.sleep(2)
     shot("recadrer")
+    loupe()
+    tap("Détecter les bords")
+    time.sleep(4)
+    shot("bords-detectes")
     tap("Valider")
     find("Vérifier")
-    tap("Noir et blanc")
-    time.sleep(3)
-    shot("noir-et-blanc")
-    tap("Magique")
-    time.sleep(3)
+    time.sleep(4)
+    shot("vignettes")
+    for name in ("Noir et blanc", "Inverser", "Sans filigrane", "Original", "Magique", "Améliorer"):
+        look(name)
+        shot("filtre-" + name.lower().replace(" ", "-"))
     save_pdf()
     time.sleep(4)
     shot("document")

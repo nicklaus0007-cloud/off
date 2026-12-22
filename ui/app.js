@@ -411,8 +411,10 @@ async function draw() {
 }
 
 // Vérification des pages scannées
-const FILTERS = ["Original", "Gris", "Magique", "Noir et blanc"]
-const filterOrder = [2, 0, 1, 3]
+const FILTERS = ["Original", "Gris", "Magique", "Noir et blanc", "Éclaircir", "Améliorer", "Sans ombre", "Éco", "Inverser", "Sans filigrane", "Sans stylo couleur"]
+const filterOrder = [0, 4, 5, 2, 6, 3, 1, 7, 8, 9, 10]
+// Vignettes déjà calculées : une page garde les siennes tant que son cadrage ne change pas
+let looks = {key: "", src: []}
 async function review(view, arg) {
   let s = await run("scan")
   if (!s.pages.length) { back(); return }
@@ -420,6 +422,20 @@ async function review(view, arg) {
   const p = s.pages[arg.at]
   const img = h("img", {alt: "Page " + (arg.at + 1)})
   run("scanImage", {id: p.id, size: 1300}).then(r => img.src = r.src, e => toast(message(e)))
+  const key = [p.id, p.turn, p.corners].join()
+  const strip = h("div", {class: "strip looks"}, filterOrder.map(f => h("button", {"aria-pressed": String(p.filter === f), onclick: () => p.filter === f || change({filter: f}, "Filtre " + FILTERS[f] + "…")},
+    h("img", {alt: "", "data-look": f}), h("span", {}, FILTERS[f]))))
+  const dress = () => strip.querySelectorAll("img").forEach(i => { i.src = looks.src[i.dataset.look] })
+  if (looks.key === key) dress()
+  else run("scanLooks", {id: p.id}).then(r => { looks = {key, src: r.looks}; if (strip.isConnected) dress() }, () => {})
+  // Maintenir « Comparer » montre la page sans filtre
+  let after = "", held = false
+  const compare = h("button", {class: "compare"}, icon("compare"), "Comparer")
+  compare.onpointerdown = async e => {
+    e.preventDefault(); compare.setPointerCapture(e.pointerId); held = true; after = after || img.src
+    try { const r = await run("scanPlain", {id: p.id, size: 1300}); if (held) img.src = r.src } catch (x) { toast(message(x)) }
+  }
+  compare.onpointerup = compare.onpointercancel = () => { held = false; if (after) img.src = after }
   const change = async (what, label) => { if (await busy(label || "Mise à jour…", () => run("scanChange", {id: p.id, ...what}))) draw() }
   const move = n => { arg.at += n; draw() }
   const reorder = async ids => { if (await busy("…", () => run("scanOrder", {ids}))) draw() }
@@ -436,15 +452,17 @@ async function review(view, arg) {
   }
   view.replaceChildrenSafe(
     header(arg.append ? "Pages à ajouter" : "Vérifier", h("button", {class: "go", onclick: () => saveScan(s, arg)}, "Enregistrer")),
-    h("div", {class: "stage"}, img, s.pages.length > 1 && h("div", {class: "pager"},
+    h("div", {class: "stage"}, img, p.filter !== 0 && compare, s.pages.length > 1 && h("div", {class: "pager"},
       h("button", {class: "square", "aria-label": "Page précédente", disabled: arg.at === 0, onclick: () => move(-1)}, icon("back")), (arg.at + 1) + " sur " + s.pages.length,
       h("button", {class: "square", "aria-label": "Page suivante", disabled: arg.at === s.pages.length - 1, onclick: () => move(1)}, icon("next")))),
-    h("div", {class: "strip"}, filterOrder.map(f => h("button", {"aria-pressed": String(p.filter === f), onclick: () => change({filter: f})}, FILTERS[f]))),
+    strip,
     h("div", {class: "actions"}, action("plus", "Ajouter", async () => {
       const c = await choose("Ajouter une page", [{icon: "camera", label: "Scanner", value: "scan"}, {icon: "photo", label: "Importer des images", value: "image"}])
       arg.at = s.pages.length
       if (c === "scan") shoot(s.mode, arg.append).catch(e => toast(message(e))); if (c === "image") take("image", arg.append, s.mode)
     }), action("crop", "Recadrer", () => go("crop", p)), action("rotate", "Pivoter", () => change({turn: p.turn + 90})), action("more", "Plus", more)))
+  // Garde le filtre choisi visible dans la bande
+  requestAnimationFrame(() => { const on = strip.querySelector("[aria-pressed=true]"); if (on) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2 })
 }
 async function saveScan(s, arg) {
   if (arg.append) return finished(await busy("Ajout des pages…", () => run("scanSave", {append: arg.append})), "Pages ajoutées")
@@ -464,21 +482,42 @@ async function crop(view, p) {
   const img = h("img", {src: r.src, alt: "Photo d’origine"}), hold = h("div", {class: "hold"}, img)
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon")
   svg.setAttribute("class", "quad"); svg.setAttribute("viewBox", "0 0 1 1"); svg.setAttribute("preserveAspectRatio", "none"); svg.append(poly); hold.append(svg)
+  // Loupe : agrandit la photo autour du coin déplacé, du côté opposé au doigt
+  const SIZE = 132, lens = h("canvas", {width: SIZE * 2, height: SIZE * 2}), glass = h("div", {class: "glass", hidden: true, "aria-hidden": "true"}, lens)
+  const zoom = i => {
+    const g = lens.getContext("2d"), w = hold.clientWidth, ht = hold.clientHeight, k = 3.2 * 2, x = q[i * 2] * w, y = q[i * 2 + 1] * ht
+    glass.hidden = false; glass.classList.toggle("right", x < w / 2)
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#101724"; g.fillRect(0, 0, SIZE * 2, SIZE * 2)
+    g.setTransform(k, 0, 0, k, SIZE - x * k, SIZE - y * k); g.drawImage(img, 0, 0, w, ht)
+    g.strokeStyle = "#14b8a6"; g.lineWidth = 4 / k; g.beginPath()
+    for (const n of [(i + 3) % 4, (i + 1) % 4]) { g.moveTo(x, y); g.lineTo(q[n * 2] * w, q[n * 2 + 1] * ht) }
+    g.stroke(); g.setTransform(1, 0, 0, 1, 0, 0); g.strokeStyle = "#ef4444"; g.lineWidth = 3; g.beginPath()
+    g.moveTo(SIZE - 18, SIZE); g.lineTo(SIZE + 18, SIZE); g.moveTo(SIZE, SIZE - 18); g.lineTo(SIZE, SIZE + 18); g.stroke()
+  }
   const dots = [0, 1, 2, 3].map(i => {
     const d = h("div", {class: "dot", role: "slider", "aria-label": "Coin " + (i + 1)})
-    d.onpointerdown = e => { d.setPointerCapture(e.pointerId); e.preventDefault() }
+    // Le coin garde son écart avec le doigt : il ne saute pas quand on le touche à côté
+    let dx = 0, dy = 0
+    d.onpointerdown = e => {
+      const b = hold.getBoundingClientRect(); dx = q[i * 2] * b.width + b.left - e.clientX; dy = q[i * 2 + 1] * b.height + b.top - e.clientY
+      d.setPointerCapture(e.pointerId); e.preventDefault(); zoom(i)
+    }
+    d.onpointerup = d.onpointercancel = () => { glass.hidden = true }
     d.onpointermove = e => {
       if (!d.hasPointerCapture(e.pointerId)) return
       const b = hold.getBoundingClientRect(), lim = v => Math.max(0, Math.min(1, v))
-      q[i * 2] = lim((e.clientX - b.left) / b.width); q[i * 2 + 1] = lim((e.clientY - b.top) / b.height); paint()
+      q[i * 2] = lim((e.clientX + dx - b.left) / b.width); q[i * 2 + 1] = lim((e.clientY + dy - b.top) / b.height); paint(); zoom(i)
     }
     hold.append(d); return d
   })
   const paint = () => { poly.setAttribute("points", [0, 1, 2, 3].map(i => q[i * 2] + "," + q[i * 2 + 1]).join(" ")); dots.forEach((d, i) => { d.style.left = q[i * 2] * 100 + "%"; d.style.top = q[i * 2 + 1] * 100 + "%" }) }
   paint()
   view.replaceChildrenSafe(header("Recadrer", h("button", {class: "go", onclick: async () => { if (await busy("Redressement…", () => run("scanChange", {id: p.id, corners: q}))) back() }}, "Valider")),
-    h("div", {class: "stage", style: "padding:26px"}, hold),
-    h("div", {class: "actions"}, action("crop", "Contour proposé", () => { q = p.corners.slice(); paint() }), action("photo", "Image entière", () => { q = [0, 0, 1, 0, 1, 1, 0, 1]; paint() })))
+    h("div", {class: "stage", style: "padding:26px"}, hold, glass),
+    h("div", {class: "actions"}, action("crop", "Détecter les bords", async () => {
+      const r = await busy("Recherche des bords…", () => run("scanDetect", {id: p.id}))
+      if (r && r.found) { q = r.corners; paint() } else if (r) toast("Feuille non trouvée. Place les coins à la main.")
+    }), action("photo", "Image entière", () => { q = [0, 0, 1, 0, 1, 1, 0, 1]; paint() })))
   // L'image garde ses proportions dans l'espace restant
   requestAnimationFrame(() => fit(view.querySelector(".stage"), img))
 }
